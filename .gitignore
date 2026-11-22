@@ -6,3 +6,17 @@ __pycache__/
 .venv/
 .ipynb_checkpoints/
 data/**/*.part
+task.md
+Задание_на_курсовую_работу-1.pdf
+/docs/defense.md
+
+# Результаты обучения и локальное окружение
+runs/
+models/*.pt
+models/*.pth
+models/*.part
+models/*.onnx
+models/*.onnx.data
+data/cifar-10-batches-py/
+data/cifar-10-python.tar.gz
+.pytest_cache/

@@ -1,0 +1,12 @@
+-r requirements-eda.txt
+torch>=2.7,<3
+torchvision>=0.22,<1
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+onnx>=1.17,<2
+onnxruntime>=1.20,<2
+onnxscript>=0.3,<1
+pytest>=8,<10
+httpx>=0.28,<1
+torchmetrics[image]>=1.7,<2
+torch-fidelity>=0.3,<1
