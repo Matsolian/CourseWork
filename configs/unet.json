@@ -1,0 +1,7 @@
+{
+  "name": "unet", "model": "unet", "width": 64,
+  "schedule": "linear", "diffusion_steps": 1000,
+  "seed": 42, "batch_size": 128, "epochs": 50,
+  "lr": 0.0002, "patience": 10, "workers": 0,
+  "max_hours": 6, "data_root": "data", "output_root": "runs"
+}
