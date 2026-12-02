@@ -1,0 +1,11 @@
+{
+  "model": "realesr-general-x4v3",
+  "source": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth",
+  "weights_sha256": "8dc7edb9ac80ccdc30c3a5dca6616509367f05fbc184ad95b731f05bece96292",
+  "scale": 4,
+  "input": "RGB float32 [B,3,32,32], range [0,1]",
+  "output": "RGB float32 [B,3,128,128], clamp to [0,1]",
+  "max_abs_error": 8.344650268554688e-07,
+  "opset": 17,
+  "note": "Pretrained external model, not trained as part of the DDPM experiments"
+}
