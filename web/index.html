@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Генерация изображений — DDPM / DDIM</title>
+<style>
+body { font: 17px system-ui; max-width: 1000px; margin: 40px auto; padding: 0 20px; background: #f4f6fa; color: #182436; }
+form, section { background: white; padding: 24px; border-radius: 12px; margin: 20px 0; }
+label { display: inline-block; margin: 8px 16px 8px 0; }
+input, select, button { font: inherit; padding: 8px; max-width: 170px; }
+button { background: #254fc0; color: white; border: 0; border-radius: 6px; cursor: pointer; }
+button:disabled { opacity: .5; } img { width: 100%; max-width: 600px; image-rendering: pixelated; }
+#message { white-space: pre-wrap; } small { color: #536174; }
+.comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+figure { margin: 0; min-width: 0; } figcaption { font-weight: 600; margin-bottom: 12px; }
+img.enhanced { image-rendering: auto; }
+@media (max-width: 600px) { .comparison { grid-template-columns: 1fr; } }
+</style>
+<h1>Генерация изображений</h1>
+<p>Учебная диффузионная модель CIFAR-10. Выбор класса доступен для условной модели. Seed позволяет повторить результат.</p>
+<p id="health">Проверка модели…</p>
+<form id="form">
+  <label>Что сгенерировать<br><select id="class-select" name="class_id" disabled><option value="">Без выбора класса</option></select></label>
+  <p><small id="class-status">Проверка поддержки классов…</small></p>
+  <label>Seed<br><input name="seed" type="number" min="0" max="4294967295" value="42" required></label>
+  <label>Шаги<br><input name="steps" type="number" min="1" max="1000" value="25" required></label>
+  <label>Изображения<br><input name="count" type="number" min="1" max="16" value="4" required></label>
+  <label>Алгоритм<br><select name="sampler"><option value="ddim">DDIM</option><option value="ddpm">DDPM</option></select></label>
+  <p><label><input id="sr" name="super_resolution" type="checkbox" disabled> Super-resolution ×4 (32×32 → 128×128)</label><br><small id="sr-status">Проверка SR-модели…</small></p>
+  <p><button id="submit">Сгенерировать</button></p>
+  <small>Сначала попробуй 25 шагов DDIM. Большое число шагов на CPU может занять несколько минут. Для сравнения алгоритмов оставь одинаковые seed и число изображений.</small>
+  <p><small>Super-resolution — отдельная готовая Real-ESRGAN. Она может выдумывать детали и не гарантирует исправление ошибок генерации. Оригинал сохраняется рядом без изменений.</small></p>
+</form>
+<p id="message" role="status" aria-live="polite"></p>
+<p><small>Последние результаты остаются рядом: переключи алгоритм и повтори генерацию для сравнения.</small></p>
+<div id="results"></div>
+<script>
+const form = document.querySelector('#form');
+const button = document.querySelector('#submit');
+const message = document.querySelector('#message');
+async function health() {
+  try {
+    const data = await (await fetch('/health')).json();
+    document.querySelector('#health').textContent = data.status === 'ok'
+      ? `Модель: ${data.model} · ${data.runtime}` : data.detail;
+    const classSelect = document.querySelector('#class-select');
+    classSelect.replaceChildren();
+    if (data.conditional) {
+      for (const item of data.classes) {
+        classSelect.add(new Option(item.name, String(item.id)));
+      }
+      classSelect.disabled = false;
+      document.querySelector('#class-status').textContent = 'Все изображения в сетке будут сгенерированы с выбранным классом. Соответствие классу зависит от качества обучения.';
+    } else {
+      classSelect.add(new Option('Без выбора класса', ''));
+      classSelect.disabled = true;
+      document.querySelector('#class-status').textContent = 'Загружена безусловная модель. Для выбора класса обучи configs/conditional_unet.json и запусти сервер с её ONNX (инструкция в README).';
+    }
+    const sr = data.super_resolution;
+    document.querySelector('#sr').disabled = !sr.ready;
+    document.querySelector('#sr').checked = sr.ready;
+    document.querySelector('#sr-status').textContent = sr.ready
+      ? 'Real-ESRGAN ×4 готова · ONNX Runtime CPU' : sr.detail;
+  } catch { document.querySelector('#health').textContent = 'Сервер недоступен'; }
+}
+form.addEventListener('submit', async event => {
+  event.preventDefault(); button.disabled = true;
+  message.textContent = 'Идёт генерация… Не закрывай страницу.';
+  const fields = new FormData(form);
+  const payload = {seed: Number(fields.get('seed')), steps: Number(fields.get('steps')),
+    count: Number(fields.get('count')), sampler: fields.get('sampler'),
+    super_resolution: fields.has('super_resolution')};
+  if (fields.has('class_id') && fields.get('class_id') !== '') {
+    payload.class_id = Number(fields.get('class_id'));
+  }
+  try {
+    const response = await fetch('/generate', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
+    const data = await response.json();
+    if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Проверь значения параметров');
+    const card = document.createElement('section');
+    const timing = document.createElement('p');
+    timing.textContent = `${payload.sampler.toUpperCase()}, seed ${payload.seed}, ${payload.steps} шагов · ${data.seconds.toFixed(2)} с · ${data.runtime}`;
+    if (data.class_name) timing.textContent = `${data.class_name} · ${timing.textContent}`;
+    if (data.enhanced_image) timing.textContent += ` · SR: ${data.sr_seconds.toFixed(2)} с`;
+    const comparison = document.createElement('div');
+    comparison.className = 'comparison';
+    function addImage(encoded, title, suffix, enhanced) {
+      const figure = document.createElement('figure');
+      const caption = document.createElement('figcaption');
+      caption.textContent = title;
+      const image = document.createElement('img');
+      image.src = `data:image/png;base64,${encoded}`;
+      image.alt = title;
+      if (enhanced) image.className = 'enhanced';
+      const download = document.createElement('a');
+      download.href = image.src;
+      download.download = `${payload.sampler}_${payload.seed}_${suffix}.png`;
+      download.textContent = 'Скачать PNG';
+      figure.append(caption, image, download);
+      comparison.append(figure);
+    }
+    addImage(data.image, 'Оригинал · 32×32 на изображение', 'original', false);
+    if (data.enhanced_image) addImage(data.enhanced_image, 'Real-ESRGAN ×4 · 128×128 на изображение', 'sr_x4', true);
+    card.append(timing, comparison);
+    const results = document.querySelector('#results');
+    results.prepend(card);
+    if (results.children.length > 4) results.lastElementChild.remove();
+    message.textContent = '';
+  } catch (error) { message.textContent = error.message; }
+  finally { button.disabled = false; }
+});
+health();
+</script>
+</html>
