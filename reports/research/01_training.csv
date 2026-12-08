@@ -1,0 +1,5 @@
+experiment,model,width,schedule,num_classes,seed,train_images,val_images,batch_size,epochs,optimizer_steps,parameters,best_epoch,best_val_mse,initial_lr,last_logged_lr,run_seconds,gpu
+baseline,cnn,32,linear,,42,45000,5000,128,50,17600,34115,47,0.04188375163078308,0.0002,0.0002,145.28087095799992,NVIDIA GeForce RTX 5090
+unet,unet,64,linear,,42,45000,5000,128,50,17600,2040515,50,0.03402968194484711,0.0002,0.0002,296.56194154700006,NVIDIA GeForce RTX 5090
+cosine,unet,64,cosine,,42,45000,5000,128,50,17600,2040515,50,0.06250024847984315,0.0002,0.0002,291.9488812939999,NVIDIA GeForce RTX 5090
+conditional_unet,unet,64,linear,10,42,45000,5000,128,100,35200,2041155,100,0.032897970759868625,0.0002,0.0001,590.4711943250004,NVIDIA GeForce RTX 5090
