@@ -22,6 +22,7 @@ from torchvision.utils import make_grid
 from .diffusion import Diffusion
 from .data import CIFAR_CLASSES
 from .super_resolution import DEFAULT_PATH, upscale
+from .history import read_histories
 
 ROOT = Path(__file__).resolve().parent.parent
 logger = logging.getLogger('uvicorn.error')
@@ -44,9 +45,10 @@ def encode_grid(images, padding=2):
     return base64.b64encode(buffer.getvalue()).decode()
 
 
-def create_app(model_path=None, sr_path=None):
+def create_app(model_path=None, sr_path=None, runs_path=None):
     path = Path(model_path or os.getenv('MODEL_PATH', str(ROOT / 'models/unet.onnx')))
     sr_path = Path(sr_path or os.getenv('SR_MODEL_PATH', str(DEFAULT_PATH)))
+    runs_path = Path(runs_path or os.getenv('RUNS_PATH', str(ROOT / 'runs')))
     lock = threading.Lock()
 
     @asynccontextmanager
@@ -93,6 +95,15 @@ def create_app(model_path=None, sr_path=None):
     @app.get('/')
     def index():
         return FileResponse(ROOT / 'web/index.html')
+
+    @app.get('/assets/charts.js')
+    def charts_script():
+        return FileResponse(ROOT / 'web/charts.js', media_type='text/javascript')
+
+    @app.get('/experiments')
+    def experiments():
+        # Доступно и без ONNX: для просмотра логов веса модели не нужны.
+        return read_histories(runs_path)
 
     @app.get('/health')
     def health():

@@ -15,8 +15,29 @@ button:disabled { opacity: .5; } img { width: 100%; max-width: 600px; image-rend
 figure { margin: 0; min-width: 0; } figcaption { font-weight: 600; margin-bottom: 12px; }
 img.enhanced { image-rendering: auto; }
 @media (max-width: 600px) { .comparison { grid-template-columns: 1fr; } }
+[hidden] { display: none !important; }
+.tabs { display: flex; gap: 12px; margin: 24px 0; }
+.tabs button { max-width: none; background: #dfe6f5; color: #182436; }
+.tabs button[aria-selected="true"] { background: #254fc0; color: white; }
+.chart-controls { background: white; padding: 20px; border-radius: 12px; }
+.chart-controls select { max-width: 250px; }
+.chart-controls input[type="number"] { width: 95px; }
+fieldset { border: 1px solid #d8dfeb; border-radius: 8px; margin: 14px 0; }
+#training-chart { width: 100%; height: auto; background: white; border-radius: 8px; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 16px 0; font-size: 14px; }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { display: inline-block; width: 25px; border-top: 3px solid; }
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; background: white; }
+th, td { padding: 10px; text-align: left; border-bottom: 1px solid #d8dfeb; white-space: nowrap; }
+#chart-status { white-space: pre-wrap; }
 </style>
-<h1>Генерация изображений</h1>
+<h1>Диффузионная модель: генерация и исследование</h1>
+<nav class="tabs" role="tablist" aria-label="Разделы">
+  <button id="generation-tab" type="button" role="tab" aria-selected="true" aria-controls="generation-panel">Генерация</button>
+  <button id="training-tab" type="button" role="tab" aria-selected="false" aria-controls="training-panel" tabindex="-1">Обучение и графики</button>
+</nav>
+<div id="generation-panel" role="tabpanel" aria-labelledby="generation-tab">
 <p>Учебная диффузионная модель CIFAR-10. Выбор класса доступен для условной модели. Seed позволяет повторить результат.</p>
 <p id="health">Проверка модели…</p>
 <form id="form">
@@ -34,6 +55,40 @@ img.enhanced { image-rendering: auto; }
 <p id="message" role="status" aria-live="polite"></p>
 <p><small>Последние результаты остаются рядом: переключи алгоритм и повтори генерацию для сравнения.</small></p>
 <div id="results"></div>
+</div>
+<div id="training-panel" role="tabpanel" aria-labelledby="training-tab" hidden>
+  <h2>История обучения</h2>
+  <p>Выбери несколько экспериментов — их кривые наложатся на одно полотно. Данные берутся из сохранённых history.csv на сервере.</p>
+  <p><strong>Loss — MSE предсказания шума, не FID.</strong> По этому графику нельзя установить плато качества генерации. MSE linear и cosine не является прямым сравнением качества изображений.</p>
+  <div class="chart-controls" id="chart-controls">
+    <button id="refresh-history" type="button">Обновить данные</button>
+    <label><input id="show-smoke" type="checkbox"> Показывать smoke-проверки</label>
+    <fieldset id="experiment-options"><legend>Эксперименты для наложения</legend></fieldset>
+    <label>Показатель<br><select id="chart-metric">
+      <option value="loss">Train + validation MSE</option>
+      <option value="train_loss">Только train MSE</option>
+      <option value="val_loss">Только validation MSE</option>
+      <option value="lr">Learning rate</option>
+      <option value="seconds">Накопленное время, с</option>
+    </select></label>
+    <label>Ось X<br><select id="chart-axis"><option value="epoch">Эпоха</option><option value="time">Накопленное время, мин</option></select></label>
+    <label>С эпохи<br><input id="epoch-from" type="number" min="1" step="1" value="1"></label>
+    <label>По эпоху<br><input id="epoch-to" type="number" min="1" step="1" placeholder="Все"></label>
+    <label><input id="zero-axis" type="checkbox"> Ось Y от нуля</label>
+    <p><small>Без сглаживания. Сплошная линия — train, пунктир — validation. Наведи на точку для точного значения. После нового обучения нажми «Обновить данные».</small></p>
+  </div>
+  <p id="chart-status" role="status" aria-live="polite"></p>
+  <svg id="training-chart" viewBox="0 0 960 460" role="img" aria-label="График обучения выбранных экспериментов"></svg>
+  <div id="chart-legend" class="chart-legend"></div>
+  <p><button id="download-chart" type="button" disabled>Скачать SVG</button> <button id="download-history" type="button" disabled>Скачать CSV</button></p>
+  <h3>Сводка выбранных экспериментов</h3>
+  <p><small>В таблице — весь сохранённый запуск, независимо от фильтра эпох на графике. Время — накопленное время из CSV, не чистое GPU-время. Условные и безусловные модели различаются условиями обучения.</small></p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Эксперимент</th><th>Модель</th><th>Расписание</th><th>Классы</th><th>Эпох: записано / план</th><th>Лучшая эпоха</th><th>Лучший val MSE</th><th>Seed</th><th>Batch</th><th>Время, мин</th></tr></thead>
+    <tbody id="experiment-summary"></tbody>
+  </table></div>
+</div>
+<script src="/assets/charts.js" defer></script>
 <script>
 const form = document.querySelector('#form');
 const button = document.querySelector('#submit');
