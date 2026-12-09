@@ -1,0 +1,8 @@
+{
+  "name": "unet_epochs", "model": "unet", "width": 64,
+  "schedule": "linear", "diffusion_steps": 1000,
+  "seed": 42, "batch_size": 128, "epochs": 300,
+  "lr": 0.0002, "patience": 10, "early_stopping": false,
+  "checkpoint_epochs": [10, 25, 50, 100, 150, 200, 300],
+  "workers": 0, "max_hours": 6, "data_root": "data", "output_root": "runs"
+}

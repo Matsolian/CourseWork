@@ -34,7 +34,7 @@ def set_seed(seed):
     torch.backends.cudnn.benchmark = False
 
 
-def run_epoch(model, loader, diffusion, device, seed, optimizer=None, deadline=None):
+def run_epoch(model, loader, diffusion, device, seed, optimizer=None, deadline=None, progress=None):
     training = optimizer is not None
     model.train(training)
     # Одинаковые t и шум validation во всех эпохах; train меняется по эпохам.
@@ -60,6 +60,8 @@ def run_epoch(model, loader, diffusion, device, seed, optimizer=None, deadline=N
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)
                 optimizer.step()
+                if progress is not None:
+                    progress['optimizer_steps'] += 1
             total += loss.item() * len(images)
             seen += len(images)
     if seen == 0:
@@ -71,6 +73,9 @@ def train(config, device, limit=None):
     set_seed(config['seed'])
     if config['epochs'] < 1 or config['patience'] < 1 or config['max_hours'] <= 0:
         raise ValueError('epochs, patience и max_hours должны быть положительными')
+    checkpoint_epochs = config.get('checkpoint_epochs', [])
+    if any(not isinstance(epoch, int) or not 1 <= epoch <= config['epochs'] for epoch in checkpoint_epochs):
+        raise ValueError('checkpoint_epochs должны быть номерами эпох от 1 до epochs')
     output = Path(config['output_root']) / config['name']
     # Не перезаписываем чужие результаты и ранее обученные веса.
     output.mkdir(parents=True, exist_ok=False)
@@ -91,12 +96,16 @@ def train(config, device, limit=None):
     start = time.perf_counter()
     deadline = start + config['max_hours'] * 3600
     best, bad_epochs, history = float('inf'), 0, []
+    progress = {'optimizer_steps': 0}
+    stop_reason = 'epochs_completed'
     for epoch in range(1, config['epochs'] + 1):
         if time.perf_counter() >= deadline:
+            stop_reason = 'time_budget'
             break
         train_loss = run_epoch(model, train_loader, diffusion, device,
-            config['seed'] + epoch, optimizer, deadline)
+            config['seed'] + epoch, optimizer, deadline, progress)
         if train_loss is None:
+            stop_reason = 'time_budget'
             break
         val_loss = run_epoch(model, val_loader, diffusion, device, config['seed'] + 10000)
         lr = optimizer.param_groups[0]['lr']
@@ -108,19 +117,27 @@ def train(config, device, limit=None):
             bad_epochs += 1
         checkpoint = {'model': model.state_dict(), 'optimizer': optimizer.state_dict(),
             'scheduler': scheduler.state_dict(), 'config': config, 'epoch': epoch,
-            'val_loss': val_loss, 'parameters': parameters}
+            'val_loss': val_loss, 'parameters': parameters,
+            'optimizer_steps': progress['optimizer_steps']}
         torch.save(checkpoint, output / 'last.pt')
         if improved:
             torch.save(checkpoint, output / 'best.pt')
+        if epoch in checkpoint_epochs:
+            torch.save(checkpoint, output / f'epoch_{epoch:04d}.pt')
         row = {'epoch': epoch, 'train_loss': train_loss, 'val_loss': val_loss,
-            'lr': lr, 'seconds': time.perf_counter() - start}
+            'lr': lr, 'seconds': time.perf_counter() - start,
+            'optimizer_steps': progress['optimizer_steps']}
         history.append(row)
         with (output / 'history.csv').open('w') as file:
             writer = csv.DictWriter(file, fieldnames=row.keys())
             writer.writeheader()
             writer.writerows(history)
         print(row, flush=True)
-        if bad_epochs >= config['patience']:
+        if config.get('early_stopping', True) and bad_epochs >= config['patience']:
+            stop_reason = 'early_stopping'
+            break
+        if time.perf_counter() >= deadline:
+            stop_reason = 'time_budget'
             break
     if not history:
         raise RuntimeError('Не выполнен ни один шаг обучения')
@@ -147,6 +164,8 @@ def train(config, device, limit=None):
         'seconds': time.perf_counter() - start, 'device': device,
         'gpu_name': torch.cuda.get_device_name() if device == 'cuda' else None,
         'peak_gpu_mb': torch.cuda.max_memory_allocated() / 2**20 if device == 'cuda' else None,
+        'optimizer_steps': progress['optimizer_steps'], 'stop_reason': stop_reason,
+        'saved_epoch_checkpoints': [epoch for epoch in checkpoint_epochs if epoch <= len(history)],
         'smoke_test': limit is not None}
     (output / 'summary.json').write_text(json.dumps(summary, indent=2))
     return output
@@ -177,6 +196,8 @@ def main():
         config['name'] = args.name
     if args.smoke:
         config.update(name=smoke_name(config['output_root'], config['name']), epochs=1, batch_size=8)
+        if 'checkpoint_epochs' in config:
+            config['checkpoint_epochs'] = [1]
     output = Path(config['output_root']) / config['name']
     if output.exists():
         parser.error(f'Папка {output} уже существует. Укажи новое имя через --name; старые результаты сохранены.')
