@@ -15,10 +15,11 @@ from .experiments import aggregate, write_csv
 def plot_epoch_fid(measurements, output):
     measurements, output = Path(measurements), Path(output)
     raw, summaries, reference, reference_indices = [], [], None, None
-    controls = ('version', 'count', 'split', 'seeds', 'batch_size', 'ddpm_steps',
+    controls = ('version', 'weights_kind', 'count', 'split', 'seeds', 'batch_size', 'ddpm_steps',
         'ddim_steps', 'feature', 'normalize', 'class_sampling', 'source_sha256',
         'torch', 'cuda', 'device', 'gpu_name')
-    model_controls = ('model', 'width', 'num_classes', 'schedule', 'diffusion_steps', 'seed')
+    model_controls = ('model', 'width', 'num_classes', 'class_ids', 'attention_8x8',
+        'ema_decay', 'schedule', 'diffusion_steps', 'seed')
     for folder in sorted(measurements.glob('epoch_*')):
         protocol = json.loads((folder / 'protocol.json').read_text())
         indices = json.loads((folder / 'real_indices.json').read_text())

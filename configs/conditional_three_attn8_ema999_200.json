@@ -1,0 +1,12 @@
+{
+  "name": "conditional_three_attn8_ema999_200", "model": "unet", "width": 64,
+  "num_classes": 3, "class_ids": [0, 1, 8],
+  "attention_8x8": true,
+  "schedule": "linear", "diffusion_steps": 1000,
+  "seed": 42, "batch_size": 128, "epochs": 200,
+  "lr": 0.0002, "scheduler_min_lr": 0.00001,
+  "ema_decay": 0.999,
+  "patience": 10, "early_stopping": false,
+  "checkpoint_epochs": [50, 100, 150, 200],
+  "workers": 0, "max_hours": 6, "data_root": "data", "output_root": "runs"
+}

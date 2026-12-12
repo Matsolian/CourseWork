@@ -15,7 +15,8 @@ from .experiments import aggregate, write_csv
 
 def epoch_study(run, output, count=1000, seeds=(42, 43, 44), device='cuda'):
     run, output = Path(run), Path(output)
-    checkpoints = sorted(run.glob('epoch_*.pt'))
+    # Обычные и EMA-веса одной эпохи нельзя смешивать в кривой эффекта эпох.
+    checkpoints = sorted(path for path in run.glob('epoch_*.pt') if not path.stem.endswith('_ema'))
     if not checkpoints:
         raise FileNotFoundError('Нет epoch_*.pt. Сначала обучи configs/unet_epochs.json; best.pt/last.pt не заменяют историю весов.')
     output.mkdir(parents=True, exist_ok=False)

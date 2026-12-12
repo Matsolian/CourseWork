@@ -22,9 +22,11 @@ import torch
 from torch.nn import functional as F
 from torchvision.utils import save_image
 
-from .data import make_loaders
+from .data import conditional_class_ids, make_loaders
 from .diffusion import Diffusion
+from .ema import EMA
 from .model import make_model
+from .plot_training import plot_training
 
 
 def set_seed(seed):
@@ -36,7 +38,7 @@ def set_seed(seed):
     torch.backends.cudnn.benchmark = False
 
 
-def run_epoch(model, loader, diffusion, device, seed, optimizer=None, deadline=None, progress=None):
+def run_epoch(model, loader, diffusion, device, seed, optimizer=None, deadline=None, progress=None, ema=None):
     training = optimizer is not None
     model.train(training)
     # Одинаковые t и шум validation во всех эпохах; train меняется по эпохам.
@@ -62,6 +64,8 @@ def run_epoch(model, loader, diffusion, device, seed, optimizer=None, deadline=N
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)
                 optimizer.step()
+                if ema is not None:
+                    ema.update(model)
                 if progress is not None:
                     progress['optimizer_steps'] += 1
             total += loss.item() * len(images)
@@ -95,6 +99,8 @@ def load_resume(path, config):
     """Продолжение только в новую папку и без скрытой смены гиперпараметров."""
     path = Path(path)
     checkpoint = torch.load(path, map_location='cpu', weights_only=True)
+    if checkpoint.get('weights_kind') == 'ema':
+        raise ValueError('EMA-веса предназначены для оценки; продолжай обучение из обычного last.pt')
     allowed = {'name', 'output_root', 'epochs', 'checkpoint_epochs', 'early_stopping', 'max_hours'}
     original = checkpoint['config']
     changed = [key for key in set(original) | set(config)
@@ -115,8 +121,16 @@ def load_resume(path, config):
 
 def train(config, device, limit=None, resume=None):
     set_seed(config['seed'])
+    class_ids = conditional_class_ids(config)
     if config['epochs'] < 1 or config['patience'] < 1 or config['max_hours'] <= 0:
         raise ValueError('epochs, patience и max_hours должны быть положительными')
+    scheduler_min_lr = config.get('scheduler_min_lr', 0.)
+    if not 0 <= scheduler_min_lr <= config['lr']:
+        raise ValueError('scheduler_min_lr должен быть от 0 до исходного lr')
+    ema_decay = config.get('ema_decay')
+    if ema_decay is not None and (isinstance(ema_decay, bool)
+            or not isinstance(ema_decay, (int, float)) or not 0 < ema_decay < 1):
+        raise ValueError('ema_decay должен быть числом строго между 0 и 1')
     checkpoint_epochs = config.get('checkpoint_epochs', [])
     if any(not isinstance(epoch, int) or not 1 <= epoch <= config['epochs'] for epoch in checkpoint_epochs):
         raise ValueError('checkpoint_epochs должны быть номерами эпох от 1 до epochs')
@@ -130,16 +144,18 @@ def train(config, device, limit=None, resume=None):
     (output / 'environment.txt').write_text(subprocess.check_output(
         [sys.executable, '-m', 'pip', 'freeze'], text=True))
     train_loader, val_loader, train_idx, val_idx = make_loaders(
-        config['data_root'], config['batch_size'], config['seed'], config['workers'], limit)
+        config['data_root'], config['batch_size'], config['seed'], config['workers'], limit, class_ids)
     if source is not None:
         with np.load(Path(resume).parent / 'split.npz') as split:
             if not np.array_equal(train_idx, split['train']) or not np.array_equal(val_idx, split['val']):
                 raise ValueError('Индексы train/validation отличаются от исходного запуска')
     np.savez(output / 'split.npz', train=train_idx, val=val_idx)
     model = make_model(config).to(device)
+    ema = EMA(model, ema_decay) if ema_decay is not None else None
     diffusion = Diffusion(config['diffusion_steps'], config['schedule'], device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=config['lr'])
-    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, patience=3, factor=.5)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer,
+        patience=3, factor=.5, min_lr=scheduler_min_lr)
     parameters = sum(p.numel() for p in model.parameters())
     print(f'{device=}, параметров: {parameters:,}', flush=True)
     if device == 'cuda':
@@ -151,6 +167,8 @@ def train(config, device, limit=None, resume=None):
     start_epoch, previous_seconds = 0, 0.
     if source is not None:
         model.load_state_dict(source['model'])
+        if ema is not None:
+            ema.restore(source)
         optimizer.load_state_dict(source['optimizer'])
         scheduler.load_state_dict(source['scheduler'])
         start_epoch = source['epoch']
@@ -177,8 +195,9 @@ def train(config, device, limit=None, resume=None):
         if time.perf_counter() >= deadline:
             stop_reason = 'time_budget'
             break
-        train_loss = run_epoch(model, train_loader, diffusion, device,
+        train_args = (model, train_loader, diffusion, device,
             config['seed'] + epoch, optimizer, deadline, progress)
+        train_loss = run_epoch(*train_args, ema=ema) if ema is not None else run_epoch(*train_args)
         if train_loss is None:
             stop_reason = 'time_budget'
             break
@@ -199,11 +218,23 @@ def train(config, device, limit=None, resume=None):
             'val_loss': val_loss, 'parameters': parameters,
             'optimizer_steps': progress['optimizer_steps'],
             'rng_state': rng_state(train_loader)}
+        if ema is not None:
+            checkpoint.update(ema_model=ema.model.state_dict(), ema_updates=ema.updates,
+                ema_decay=ema.decay, weights_kind='raw')
         torch.save(checkpoint, output / 'last.pt')
         if improved:
             torch.save(checkpoint, output / 'best.pt')
         if epoch in checkpoint_epochs:
             torch.save(checkpoint, output / f'epoch_{epoch:04d}.pt')
+            if ema is not None:
+                # Оценочные EMA-веса: не приписываем им val_loss обычной модели
+                # и не добавляем optimizer, который обновлял другую копию весов.
+                averaged = {'model': ema.model.state_dict(), 'config': config,
+                    'epoch': epoch, 'parameters': parameters,
+                    'optimizer_steps': progress['optimizer_steps'],
+                    'weights_kind': 'ema', 'ema_decay': ema.decay, 'ema_updates': ema.updates,
+                    'source_checkpoint': str(output / f'epoch_{epoch:04d}.pt')}
+                torch.save(averaged, output / f'epoch_{epoch:04d}_ema.pt')
         row = {'epoch': epoch, 'train_loss': train_loss, 'val_loss': val_loss,
             'lr': lr, 'seconds': previous_seconds + time.perf_counter() - start,
             'optimizer_steps': progress['optimizer_steps']}
@@ -229,6 +260,7 @@ def train(config, device, limit=None, resume=None):
     plt.tight_layout()
     plt.savefig(output / 'loss.png')
     plt.close()
+    plot_training(output, output / 'training_plots')
     model.load_state_dict(torch.load(output / 'best.pt', map_location=device, weights_only=True)['model'])
     model.eval()
     if model.class_embedding is not None:
@@ -245,9 +277,13 @@ def train(config, device, limit=None, resume=None):
         'gpu_name': torch.cuda.get_device_name() if device == 'cuda' else None,
         'peak_gpu_mb': torch.cuda.max_memory_allocated() / 2**20 if device == 'cuda' else None,
         'optimizer_steps': progress['optimizer_steps'], 'stop_reason': stop_reason,
-        'saved_epoch_checkpoints': sorted(int(path.stem.split('_')[1]) for path in output.glob('epoch_*.pt')),
+        'saved_epoch_checkpoints': sorted(int(path.stem.split('_')[1]) for path in output.glob('epoch_*.pt')
+            if not path.stem.endswith('_ema')),
         'resumed_from_epoch': start_epoch, 'new_epochs': len(history) - start_epoch,
         'smoke_test': limit is not None}
+    if ema is not None:
+        summary.update(ema_decay=ema.decay, ema_updates=ema.updates,
+            ema_note='Fixed decay from initialization, after each optimizer step; no warmup or debiasing')
     (output / 'summary.json').write_text(json.dumps(summary, indent=2))
     return output
 

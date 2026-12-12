@@ -1,3 +1,5 @@
+import csv
+
 import torch
 import pytest
 from torch.utils.data import DataLoader, TensorDataset
@@ -68,7 +70,7 @@ def test_resume_preserves_source_and_matches_uninterrupted(tmp_path, monkeypatch
         'diffusion_steps': 1000, 'schedule': 'linear', 'data_root': 'unused',
         'output_root': str(tmp_path), 'checkpoint_epochs': [1], 'early_stopping': False}
     original = train(config, 'cpu')
-    before = {path.name: path.read_bytes() for path in original.iterdir()}
+    before = {str(path.relative_to(original)): path.read_bytes() for path in original.rglob('*') if path.is_file()}
     continued = train(dict(config, name='continued', epochs=2, checkpoint_epochs=[2]),
         'cpu', resume=original / 'last.pt')
     uninterrupted = train(dict(config, name='uninterrupted', epochs=2), 'cpu')
@@ -78,7 +80,7 @@ def test_resume_preserves_source_and_matches_uninterrupted(tmp_path, monkeypatch
     assert actual['scheduler'] == expected['scheduler']
     for key in actual['model']:
         assert torch.equal(actual['model'][key], expected['model'][key])
-    assert before == {path.name: path.read_bytes() for path in original.iterdir()}
+    assert before == {str(path.relative_to(original)): path.read_bytes() for path in original.rglob('*') if path.is_file()}
     assert (continued / 'epoch_0001.pt').read_bytes() == before['last.pt']
     with pytest.raises(FileExistsError):
         train(dict(config, epochs=2), 'cpu', resume=original / 'last.pt')
@@ -103,3 +105,37 @@ def test_legacy_checkpoint_can_resume(tmp_path, monkeypatch):
     output = train(dict(config, name='resumed_legacy', epochs=2), 'cpu', resume=original / 'last.pt')
     import json
     assert json.loads((output / 'resume.json').read_text())['rng_restored'] is False
+
+
+@pytest.mark.parametrize('floor,expected_lr', [(0., .000025), (.00004, .00004)])
+def test_scheduler_floor_is_used_and_saved(tmp_path, monkeypatch, floor, expected_lr):
+    loader = DataLoader(TensorDataset(torch.zeros(2, 3, 32, 32), torch.zeros(2)), batch_size=2)
+    monkeypatch.setattr(training, 'make_loaders', lambda *args: (loader, loader, [0, 1], [2, 3]))
+    monkeypatch.setattr(training.subprocess, 'check_output', lambda *args, **kwargs: 'test')
+    monkeypatch.setattr(training.Diffusion, 'sample', lambda *args, **kwargs: torch.zeros(16, 3, 32, 32))
+    # Постоянная validation loss вызывает два снижения lr; проверяем именно scheduler.
+    monkeypatch.setattr(training, 'run_epoch', lambda *args, **kwargs: 1.)
+    config = {'name': 'floor_test', 'seed': 42, 'epochs': 10, 'patience': 10, 'max_hours': 1,
+        'model': 'unet', 'width': 8, 'lr': .0001, 'scheduler_min_lr': floor,
+        'batch_size': 2, 'workers': 0, 'diffusion_steps': 1000, 'schedule': 'linear',
+        'data_root': 'unused', 'output_root': str(tmp_path), 'early_stopping': False}
+    output = train(config, 'cpu')
+    checkpoint = torch.load(output / 'last.pt', weights_only=True)
+    assert checkpoint['optimizer']['param_groups'][0]['lr'] == pytest.approx(expected_lr)
+    assert checkpoint['scheduler']['min_lrs'] == [floor]
+    with (output / 'history.csv').open() as file:
+        history = list(csv.DictReader(file))
+    assert float(history[0]['lr']) == .0001
+    assert float(history[-1]['lr']) == pytest.approx(expected_lr)
+    with pytest.raises(ValueError, match='управляющие настройки'):
+        train(dict(config, name='changed_floor', epochs=11, scheduler_min_lr=.00005),
+            'cpu', resume=output / 'last.pt')
+
+
+@pytest.mark.parametrize('floor', [-1., .001, float('nan')])
+def test_invalid_scheduler_floor_does_not_create_run(tmp_path, floor):
+    config = {'name': 'invalid', 'seed': 42, 'epochs': 1, 'patience': 10,
+        'max_hours': 1, 'lr': .0002, 'scheduler_min_lr': floor, 'output_root': str(tmp_path)}
+    with pytest.raises(ValueError, match='scheduler_min_lr'):
+        train(config, 'cpu')
+    assert not (tmp_path / 'invalid').exists()

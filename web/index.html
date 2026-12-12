@@ -16,7 +16,7 @@ figure { margin: 0; min-width: 0; } figcaption { font-weight: 600; margin-bottom
 img.enhanced { image-rendering: auto; }
 @media (max-width: 600px) { .comparison { grid-template-columns: 1fr; } }
 [hidden] { display: none !important; }
-.tabs { display: flex; gap: 12px; margin: 24px 0; }
+.tabs { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
 .tabs button { max-width: none; background: #dfe6f5; color: #182436; }
 .tabs button[aria-selected="true"] { background: #254fc0; color: white; }
 .chart-controls { background: white; padding: 20px; border-radius: 12px; }
@@ -31,11 +31,15 @@ fieldset { border: 1px solid #d8dfeb; border-radius: 8px; margin: 14px 0; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; background: white; }
 th, td { padding: 10px; text-align: left; border-bottom: 1px solid #d8dfeb; white-space: nowrap; }
 #chart-status { white-space: pre-wrap; }
+.sr-comparison { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.sr-comparison img { max-width: 256px; aspect-ratio: 1; }
+@media (max-width: 700px) { .sr-comparison { grid-template-columns: 1fr; } }
 </style>
 <h1>Диффузионная модель: генерация и исследование</h1>
 <nav class="tabs" role="tablist" aria-label="Разделы">
   <button id="generation-tab" type="button" role="tab" aria-selected="true" aria-controls="generation-panel">Генерация</button>
   <button id="training-tab" type="button" role="tab" aria-selected="false" aria-controls="training-panel" tabindex="-1">Обучение и графики</button>
+  <button id="sr-preview-tab" type="button" role="tab" aria-selected="false" aria-controls="sr-preview-panel" tabindex="-1">Проверка SR на датасете</button>
 </nav>
 <div id="generation-panel" role="tabpanel" aria-labelledby="generation-tab">
 <p>Учебная диффузионная модель CIFAR-10. Выбор класса доступен для условной модели. Seed позволяет повторить результат.</p>
@@ -88,7 +92,36 @@ th, td { padding: 10px; text-align: left; border-bottom: 1px solid #d8dfeb; whit
     <tbody id="experiment-summary"></tbody>
   </table></div>
 </div>
+<div id="sr-preview-panel" role="tabpanel" aria-labelledby="sr-preview-tab" hidden>
+  <h2>Super-resolution на настоящих изображениях</h2>
+  <p>Это реальные примеры CIFAR-10, а не генерация DDPM. По умолчанию выбран автомобиль. Можно смотреть все 10 классов независимо от генеративной модели.</p>
+  <form id="sr-preview-form">
+    <label>Класс<br><select id="sr-preview-class" name="class_id">
+      <option value="0">Самолёт</option><option value="1" selected>Автомобиль</option>
+      <option value="2">Птица</option><option value="3">Кошка</option><option value="4">Олень</option>
+      <option value="5">Собака</option><option value="6">Лягушка</option><option value="7">Лошадь</option>
+      <option value="8">Корабль</option><option value="9">Грузовик</option>
+    </select></label>
+    <label>Номер примера<br><input id="sr-preview-index" name="index" type="number" min="1" max="500" value="1" required></label>
+    <p><button id="sr-preview-show" type="submit">Показать</button>
+      <button id="sr-preview-prev" type="button" disabled>Предыдущий</button>
+      <button id="sr-preview-next" type="button" disabled>Следующий</button></p>
+    <small>500 validation-примеров на класс, без случайных аугментаций. Один номер всегда выбирает одно и то же изображение.</small>
+  </form>
+  <p id="sr-preview-status" role="status" aria-live="polite"></p>
+  <section id="sr-preview-result" hidden>
+    <p id="sr-preview-info"></p>
+    <div class="sr-comparison">
+      <figure><figcaption>Оригинал · 32×32</figcaption><img id="sr-preview-original" alt="Настоящее изображение CIFAR-10 без обработки"><br><a id="sr-preview-download-original">Скачать оригинал PNG</a></figure>
+      <figure><figcaption>Bicubic ×4 · 128×128</figcaption><img id="sr-preview-bicubic" class="enhanced" alt="Обычная бикубическая интерполяция"><br><a id="sr-preview-download-bicubic">Скачать bicubic PNG</a></figure>
+      <figure><figcaption>Real-ESRGAN ×4 · 128×128</figcaption><img id="sr-preview-enhanced" class="enhanced" alt="Результат внешней SR-модели"><br><a id="sr-preview-download-enhanced">Скачать SR PNG</a></figure>
+    </div>
+    <p><small>Все варианты показаны одинакового размера. Оригинал увеличен без сглаживания; bicubic — обычное увеличение без нейросети. Real-ESRGAN — та же внешняя модель, что на вкладке генерации.</small></p>
+  </section>
+  <p><strong>В CIFAR-10 нет эталона высокого разрешения.</strong> Здесь можно оценить внешний вид и артефакты, но нельзя проверить достоверность дорисованных деталей или считать PSNR/SSIM относительно оригинала 32×32. Это не оценка FID и не результат обучения DDPM.</p>
+</div>
 <script src="/assets/charts.js" defer></script>
+<script src="/assets/sr-preview.js" defer></script>
 <script>
 const form = document.querySelector('#form');
 const button = document.querySelector('#submit');

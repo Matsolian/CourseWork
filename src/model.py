@@ -6,6 +6,8 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+from .data import conditional_class_ids
+
 
 class TimeEmbedding(nn.Module):
     def __init__(self, width):
@@ -56,8 +58,29 @@ class NoiseCNN(nn.Module):
         return self.output(self.middle(self.input(x, time), time))
 
 
+class SpatialAttention(nn.Module):
+    """Одна голова self-attention по пространственным позициям + residual."""
+
+    def __init__(self, channels):
+        super().__init__()
+        self.norm = nn.GroupNorm(8, channels)
+        self.qkv = nn.Conv2d(channels, channels * 3, 1)
+        self.projection = nn.Conv2d(channels, channels, 1)
+        # Изначально блок — identity, без изменения масштаба основного сигнала.
+        nn.init.zeros_(self.projection.weight)
+        nn.init.zeros_(self.projection.bias)
+
+    def forward(self, x):
+        batch, channels, height, width = x.shape
+        q, k, v = self.qkv(self.norm(x)).flatten(2).chunk(3, dim=1)
+        weights = torch.bmm(q.transpose(1, 2), k) * channels ** -.5
+        weights = weights.softmax(dim=-1)
+        h = torch.bmm(v, weights.transpose(1, 2)).reshape(batch, channels, height, width)
+        return x + self.projection(h)
+
+
 class UNet(nn.Module):
-    def __init__(self, width=64, num_classes=None):
+    def __init__(self, width=64, num_classes=None, attention_8x8=False):
         super().__init__()
         self.time = TimeEmbedding(width)
         self.class_embedding = nn.Embedding(num_classes, width) if num_classes else None
@@ -67,6 +90,13 @@ class UNet(nn.Module):
         self.dec2 = Block(width * 6, width * 2, width)
         self.dec1 = Block(width * 3, width, width)
         self.output = nn.Conv2d(width, 3, 3, padding=1)
+        # Общие слои и их RNG остаются такими же, как у старой U-Net.
+        # Новые веса не сдвигают RNG случайных аугментаций обучения.
+        if attention_8x8:
+            with torch.random.fork_rng(devices=[]):
+                self.attention = SpatialAttention(width * 4)
+        else:
+            self.attention = nn.Identity()
 
     def forward(self, x, t, labels=None):
         time = self.time(t)
@@ -77,6 +107,7 @@ class UNet(nn.Module):
         e1 = self.enc1(x, time)                         # [B, w, 32, 32]
         e2 = self.enc2(F.avg_pool2d(e1, 2), time)       # [B, 2w, 16, 16]
         h = self.bottom(F.avg_pool2d(e2, 2), time)      # [B, 4w, 8, 8]
+        h = self.attention(h)                         # 64 пространственные позиции
         h = F.interpolate(h, scale_factor=2, mode='nearest')
         h = self.dec2(torch.cat([h, e2], dim=1), time)
         h = F.interpolate(h, scale_factor=2, mode='nearest')
@@ -87,12 +118,16 @@ class UNet(nn.Module):
 def make_model(config):
     width = config['width']
     num_classes = config.get('num_classes')
-    if num_classes is not None and num_classes != 10:
-        raise ValueError('Для CIFAR-10 num_classes должно быть 10 или отсутствовать')
+    conditional_class_ids(config)
+    attention = config.get('attention_8x8', False)
+    if type(attention) is not bool:
+        raise ValueError('attention_8x8 должно быть true или false')
     if width < 8 or width % 8:
         raise ValueError('width должен быть положительным числом, кратным 8')
     if config['model'] == 'cnn':
+        if attention:
+            raise ValueError('attention_8x8 поддерживается только U-Net')
         return NoiseCNN(width, num_classes)
     if config['model'] == 'unet':
-        return UNet(width, num_classes)
+        return UNet(width, num_classes, attention_8x8=attention)
     raise ValueError('model должен быть cnn или unet')

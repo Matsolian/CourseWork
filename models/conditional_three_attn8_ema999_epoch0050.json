@@ -1,0 +1,53 @@
+{
+  "config": {
+    "name": "conditional_three_attn8_ema999_200",
+    "model": "unet",
+    "width": 64,
+    "num_classes": 3,
+    "class_ids": [
+      0,
+      1,
+      8
+    ],
+    "attention_8x8": true,
+    "schedule": "linear",
+    "diffusion_steps": 1000,
+    "seed": 42,
+    "batch_size": 128,
+    "epochs": 200,
+    "lr": 0.0002,
+    "scheduler_min_lr": 1e-05,
+    "ema_decay": 0.999,
+    "patience": 10,
+    "early_stopping": false,
+    "checkpoint_epochs": [
+      50,
+      100,
+      150,
+      200
+    ],
+    "workers": 0,
+    "max_hours": 6,
+    "data_root": "data",
+    "output_root": "runs"
+  },
+  "max_abs_error": 1.6689300537109375e-06,
+  "opset": 17,
+  "input": "float32 [B,3,32,32], range [-1,1]; int64 timestep [B]; int64 class_id [B], local values 0..2",
+  "output": "predicted noise float32 [B,3,32,32]",
+  "checkpoint": "runs/conditional_three_attn8_ema999_200/epoch_0050_ema.pt",
+  "epoch": 50,
+  "weights_kind": "ema",
+  "ema_decay": 0.999,
+  "ema_updates": 5300,
+  "classes": [
+    "\u0421\u0430\u043c\u043e\u043b\u0451\u0442",
+    "\u0410\u0432\u0442\u043e\u043c\u043e\u0431\u0438\u043b\u044c",
+    "\u041a\u043e\u0440\u0430\u0431\u043b\u044c"
+  ],
+  "class_ids": [
+    0,
+    1,
+    8
+  ]
+}

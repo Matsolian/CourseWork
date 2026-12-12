@@ -9,12 +9,13 @@ import onnxruntime as ort
 import torch
 
 from .model import make_model
-from .data import CIFAR_CLASSES
+from .data import CIFAR_CLASSES, conditional_class_ids
 
 
 def export(checkpoint_path, output):
     checkpoint = torch.load(checkpoint_path, map_location='cpu', weights_only=True)
     config = checkpoint['config']
+    class_ids = conditional_class_ids(config)
     model = make_model(config).eval()
     model.load_state_dict(checkpoint['model'])
     output = Path(output)
@@ -36,8 +37,8 @@ def export(checkpoint_path, output):
         for timestep in (0, config['diffusion_steps'] // 2, config['diffusion_steps'] - 1):
             x = torch.randn(batch, 3, 32, 32)
             t = torch.full((batch,), timestep, dtype=torch.long)
-            # Проверяем все 10 классов, а не только класс экспортного примера.
-            for class_id in range(10) if conditional else [None]:
+            # Проверяем все внутренние метки, а не только экспортный пример.
+            for class_id in range(len(class_ids)) if conditional else [None]:
                 feed = {'image': x.numpy(), 'timestep': t.numpy()}
                 inputs = (x, t)
                 if conditional:
@@ -54,10 +55,13 @@ def export(checkpoint_path, output):
     metadata = {'config': config, 'max_abs_error': max_error, 'opset': 17,
         'input': 'float32 [B,3,32,32], range [-1,1]; int64 timestep [B]',
         'output': 'predicted noise float32 [B,3,32,32]',
-        'checkpoint': str(checkpoint_path), 'epoch': checkpoint['epoch']}
+        'checkpoint': str(checkpoint_path), 'epoch': checkpoint['epoch'],
+        'weights_kind': checkpoint.get('weights_kind', 'raw'),
+        'ema_decay': checkpoint.get('ema_decay'), 'ema_updates': checkpoint.get('ema_updates')}
     if conditional:
-        metadata['input'] += '; int64 class_id [B], values 0..9'
-        metadata['classes'] = list(CIFAR_CLASSES)
+        metadata['input'] += f'; int64 class_id [B], local values 0..{len(class_ids) - 1}'
+        metadata['classes'] = [CIFAR_CLASSES[i] for i in class_ids]
+        metadata['class_ids'] = class_ids
     output.with_suffix('.json').write_text(json.dumps(metadata, indent=2))
     print(f'Экспорт: {output}; максимальная ошибка: {max_error:.8f}')
 

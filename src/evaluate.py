@@ -15,17 +15,20 @@ from torchmetrics.image.fid import FrechetInceptionDistance
 from torchvision import datasets, transforms
 from torchvision.utils import save_image
 
-from .data import split_indices
+from .data import conditional_class_ids, split_indices
 from .diffusion import Diffusion
 from .model import make_model
 
 
 def evaluate(checkpoint_path, output, count=1000, split='val', device='cuda',
              seeds=None, ddpm_steps=None, ddim_steps=None, batch_size=64):
-    if count < 2 or count > (5000 if split == 'val' else 10000):
-        raise ValueError('count должен быть от 2 до размера отложенной выборки')
     checkpoint = torch.load(checkpoint_path, map_location='cpu', weights_only=True)
     config = checkpoint['config']
+    class_ids = conditional_class_ids(config)
+    real_class_ids = class_ids if class_ids is not None else list(range(10))
+    max_count = len(real_class_ids) * (500 if split == 'val' else 1000)
+    if count < 2 or count > max_count:
+        raise ValueError(f'count должен быть от 2 до размера отложенного подмножества ({max_count})')
     seeds = list(seeds) if seeds is not None else [config['seed']]
     ddpm_steps = list(ddpm_steps) if ddpm_steps is not None else [50, 100, 250, 1000]
     ddim_steps = list(ddim_steps) if ddim_steps is not None else [10, 25, 50, 100]
@@ -41,11 +44,15 @@ def evaluate(checkpoint_path, output, count=1000, split='val', device='cuda',
     started = datetime.now(timezone.utc).isoformat()
     protocol = {'version': 2, 'started_utc': started, 'checkpoint': str(checkpoint_path),
         'checkpoint_epoch': checkpoint['epoch'], 'config': config, 'count': count, 'split': split,
+        'weights_kind': checkpoint.get('weights_kind', 'raw'),
+        'ema_decay': checkpoint.get('ema_decay'), 'ema_updates': checkpoint.get('ema_updates'),
         'seeds': seeds, 'batch_size': batch_size, 'ddpm_steps': ddpm_steps, 'ddim_steps': ddim_steps,
         'feature': 2048, 'normalize': True, 'device': device,
         'gpu_name': torch.cuda.get_device_name() if device == 'cuda' else None,
         'torch': torch.__version__, 'cuda': torch.version.cuda,
-        'class_sampling': 'cyclic 0..9, balanced mixture' if config.get('num_classes') else None,
+        'class_sampling': (f'cyclic local 0..{len(class_ids) - 1}; CIFAR IDs {class_ids}; balanced when count divisible by num_classes'
+            if class_ids is not None else None),
+        'class_ids': real_class_ids,
         'timing': 'sampling only; synchronize CUDA before and after every measured batch; PNG/FID excluded',
         'memory': 'peak_gpu_mb includes resident Inception; generation_extra_gpu_mb is peak minus allocated memory before sampling',
         'note': 'FID на малой выборке смещён; повторы seed оценивают разброс генерации, не независимого обучения'}
@@ -67,7 +74,7 @@ def evaluate(checkpoint_path, output, count=1000, split='val', device='cuda',
         if model.class_embedding is None:
             predict = model
         else:
-            # Сбалансированная смесь классов для общего FID; не class-conditional FID.
+            # Локальные метки embedding; не исходные CIFAR-ID.
             labels = torch.arange(offset, offset + count, device=device) % config['num_classes']
             def predict(images, t):
                 return model(images, t, labels)
@@ -78,6 +85,7 @@ def evaluate(checkpoint_path, output, count=1000, split='val', device='cuda',
         _, indices = split_indices(real.targets, config['seed'])
     else:
         indices = list(range(len(real)))
+    indices = [int(i) for i in indices if real.targets[i] in real_class_ids]
     # Перемешиваем отложенные примеры, чтобы подвыборка не зависела от порядка файла.
     order = torch.randperm(len(indices), generator=torch.Generator().manual_seed(config['seed'])).tolist()
     indices = [int(indices[i]) for i in order[:count]]

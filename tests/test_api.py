@@ -12,6 +12,10 @@ from src.api import create_app
 from src.export_onnx import export
 from src.model import make_model
 from src.super_resolution import SRVGGNetCompact, upscale
+from src.api import services as api_services
+from src.dataset_preview import load_validation_examples
+from src import dataset_preview
+from src.data import split_indices
 
 
 @pytest.fixture(scope='module', params=['cnn', 'unet'])
@@ -152,3 +156,88 @@ def test_conditional_with_super_resolution(conditional_path, sr_onnx_path):
         assert response.json()['class_name'] == 'Кошка'
         image = Image.open(BytesIO(base64.b64decode(response.json()['enhanced_image'])))
         assert image.size == (128, 128)
+
+
+def test_real_dataset_preview_is_lazy_and_independent_of_diffusion(tmp_path, monkeypatch, sr_onnx_path):
+    pixels = np.arange(32 * 32 * 3, dtype=np.uint16).reshape(32, 32, 3).astype(np.uint8)
+    calls = []
+    class Examples:
+        def __getitem__(self, index):
+            assert index in (61, 73)
+            return Image.fromarray(pixels), 1
+    def load(root):
+        calls.append(root)
+        return Examples(), {i: [61, 73] if i == 1 else [] for i in range(10)}
+    monkeypatch.setattr(api_services, 'load_validation_examples', load)
+    with TestClient(create_app(tmp_path / 'missing.onnx', sr_onnx_path, data_path=tmp_path / 'data')) as client:
+        assert calls == []
+        assert client.get('/health').json()['status'] == 'not_ready'
+        response = client.get('/sr/example?class_id=1&index=0')
+        assert response.status_code == 200
+        data = response.json()
+        assert data['class_name'] == 'Автомобиль' and data['dataset_index'] == 61
+        assert data['split'] == 'validation' and data['split_seed'] == 42
+        assert data['total'] == 2 and len(data['classes']) == 10
+        original = Image.open(BytesIO(base64.b64decode(data['image'])))
+        bicubic = Image.open(BytesIO(base64.b64decode(data['bicubic_image'])))
+        enhanced = Image.open(BytesIO(base64.b64decode(data['enhanced_image'])))
+        assert np.array_equal(np.asarray(original), pixels)
+        assert np.array_equal(np.asarray(bicubic), np.asarray(Image.fromarray(pixels).resize((128, 128), Image.Resampling.BICUBIC)))
+        assert enhanced.size == (128, 128)
+        assert data['sr_seconds'] > 0 and data['sr_model'] == 'sr.onnx'
+        assert client.get('/sr/example?class_id=1&index=0').json()['enhanced_image'] == data['enhanced_image']
+        assert client.get('/sr/example?class_id=1&index=1').json()['dataset_index'] == 73
+        assert calls == [tmp_path / 'data']
+        assert client.get('/sr/example?class_id=1&index=2').status_code == 404
+        page = client.get('/').text
+        assert 'sr-preview-tab' in page and 'Bicubic ×4' in page
+        assert client.get('/assets/sr-preview.js').status_code == 200
+
+
+def test_preview_without_sr_still_shows_unchanged_original(tmp_path, monkeypatch):
+    class Examples:
+        def __getitem__(self, index):
+            return Image.new('RGB', (32, 32), (12, 34, 56)), 8
+    monkeypatch.setattr(api_services, 'load_validation_examples', lambda root: (Examples(), {8: [100]}))
+    with TestClient(create_app(tmp_path / 'missing.onnx', tmp_path / 'missing_sr.onnx')) as client:
+        response = client.get('/sr/example?class_id=8')
+        assert response.status_code == 200
+        data = response.json()
+        assert data['class_name'] == 'Корабль'
+        assert data['enhanced_image'] is None and data['sr_seconds'] is None
+        assert data['sr_detail']
+        original = Image.open(BytesIO(base64.b64decode(data['image'])))
+        assert original.getpixel((0, 0)) == (12, 34, 56)
+
+
+def test_preview_missing_dataset_and_validation(tmp_path, monkeypatch):
+    calls = []
+    def missing(root):
+        calls.append(root)
+        raise RuntimeError('Dataset not found')
+    monkeypatch.setattr(api_services, 'load_validation_examples', missing)
+    with TestClient(create_app(tmp_path / 'missing.onnx', tmp_path / 'missing_sr.onnx')) as client:
+        for query in ('class_id=-1', 'class_id=10', 'index=-1', 'index=500', 'index=abc'):
+            assert client.get('/sr/example?' + query).status_code == 422
+        assert not calls
+        response = client.get('/sr/example')
+        assert response.status_code == 503
+        assert 'ничего не скачивает' in response.json()['detail']
+        assert len(calls) == 1
+
+
+def test_preview_reads_only_original_validation_without_downloading(monkeypatch):
+    calls = []
+    class FakeCIFAR:
+        targets = np.repeat(np.arange(10), 5000).tolist()
+    def load(root, **kwargs):
+        calls.append((root, kwargs))
+        return FakeCIFAR()
+    monkeypatch.setattr(dataset_preview.datasets, 'CIFAR10', load)
+    dataset, by_class = load_validation_examples('local-data')
+    assert calls == [('local-data', {'train': True, 'download': False})]
+    _, expected = split_indices(dataset.targets, 42)
+    all_indices = [index for indices in by_class.values() for index in indices]
+    assert np.array_equal(sorted(all_indices), expected)
+    assert all(len(indices) == 500 for indices in by_class.values())
+    assert all(dataset.targets[index] == class_id for class_id, indices in by_class.items() for index in indices)

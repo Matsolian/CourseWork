@@ -14,9 +14,10 @@ from .experiments import aggregate, write_csv
 
 def summarize(roots, output, epochs=(50, 100, 150, 200), seeds=(42, 43, 44)):
     modes = [('ddim', 50), ('ddpm', 50), ('ddpm', 1000)]
-    controls = ('version', 'count', 'split', 'batch_size', 'feature', 'normalize',
+    controls = ('version', 'weights_kind', 'count', 'split', 'batch_size', 'feature', 'normalize',
         'class_sampling', 'source_sha256', 'torch', 'cuda', 'device', 'gpu_name', 'timing', 'memory')
-    model_controls = ('model', 'width', 'num_classes', 'schedule', 'diffusion_steps', 'seed')
+    model_controls = ('model', 'width', 'num_classes', 'class_ids', 'attention_8x8',
+        'ema_decay', 'schedule', 'diffusion_steps', 'seed')
     reference, indices, environment = None, None, None
     hashes, observed, raw = {}, set(), []
     protocols = []

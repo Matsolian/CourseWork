@@ -11,23 +11,28 @@
   let visibleSeries = [];
   let filteredRuns = [];
 
-  function activateTab(training) {
-    ['generation', 'training'].forEach(name => {
-      const active = (name === 'training') === training;
+  const tabs = ['generation', 'training', 'sr-preview'];
+  function activateTab(selectedName) {
+    tabs.forEach(name => {
+      const active = name === selectedName;
       byId(`${name}-panel`).hidden = !active;
       byId(`${name}-tab`).setAttribute('aria-selected', String(active));
       byId(`${name}-tab`).tabIndex = active ? 0 : -1;
     });
-    if (training && !loaded) loadHistory();
+    if (selectedName === 'training' && !loaded) loadHistory();
+    if (selectedName === 'sr-preview') window.dispatchEvent(new Event('sr-preview-open'));
   }
-  ['generation', 'training'].forEach(name => {
-    byId(`${name}-tab`).addEventListener('click', () => activateTab(name === 'training'));
+  tabs.forEach(name => {
+    byId(`${name}-tab`).addEventListener('click', () => activateTab(name));
     byId(`${name}-tab`).addEventListener('keydown', event => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
-      const training = event.key === 'End' || (event.key !== 'Home' && name === 'generation');
-      activateTab(training);
-      byId(training ? 'training-tab' : 'generation-tab').focus();
+      let index = tabs.indexOf(name);
+      if (event.key === 'Home') index = 0;
+      else if (event.key === 'End') index = tabs.length - 1;
+      else index = (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      activateTab(tabs[index]);
+      byId(`${tabs[index]}-tab`).focus();
     });
   });
 
