@@ -1,0 +1,38 @@
+{
+  "measurements": "reports/experiments/conditional_epochs200_fid5000/measurements",
+  "protocol": {
+    "version": 2,
+    "count": 5000,
+    "split": "val",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "batch_size": 64,
+    "ddpm_steps": [],
+    "ddim_steps": [
+      50
+    ],
+    "feature": 2048,
+    "normalize": true,
+    "class_sampling": "cyclic 0..9, balanced mixture",
+    "source_sha256": {
+      "evaluate.py": "d724d1c9d30b426f681287c43cc506d5d69e6651dc2958facd4c4cdb34336bd2",
+      "diffusion.py": "eb0e1a05f891fb67e3e7657e44cbc3467e2f88a7509efc98d48dbdfe25574808",
+      "model.py": "b8f7f96dd9bd30d7d74128ff199f31db2fd205a3b751f5689ca9dd0b0ea86269",
+      "data.py": "2b74e41c011443a8242c522332ec4ef5b077d789227097f95bcac8d2edd69410"
+    },
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 5090"
+  },
+  "epochs": [
+    50,
+    100,
+    150,
+    200
+  ],
+  "warning": "Generation repeats, not independent training; SD, not CI."
+}

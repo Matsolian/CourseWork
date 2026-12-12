@@ -1,0 +1,58 @@
+{
+  "version": 2,
+  "started_utc": "2026-12-12T12:00:29.666961+00:00",
+  "checkpoint": "runs/conditional_unet_epochs200/epoch_0150.pt",
+  "checkpoint_epoch": 150,
+  "config": {
+    "name": "conditional_unet_epochs200",
+    "model": "unet",
+    "width": 64,
+    "num_classes": 10,
+    "schedule": "linear",
+    "diffusion_steps": 1000,
+    "seed": 42,
+    "batch_size": 128,
+    "epochs": 200,
+    "lr": 0.0002,
+    "patience": 10,
+    "early_stopping": false,
+    "checkpoint_epochs": [
+      100,
+      150,
+      200
+    ],
+    "workers": 0,
+    "max_hours": 6,
+    "data_root": "data",
+    "output_root": "runs"
+  },
+  "count": 5000,
+  "split": "val",
+  "seeds": [
+    43
+  ],
+  "batch_size": 64,
+  "ddpm_steps": [
+    1000
+  ],
+  "ddim_steps": [],
+  "feature": 2048,
+  "normalize": true,
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5090",
+  "torch": "2.15.0+cu132",
+  "cuda": "13.2",
+  "class_sampling": "cyclic 0..9, balanced mixture",
+  "timing": "sampling only; synchronize CUDA before and after every measured batch; PNG/FID excluded",
+  "memory": "peak_gpu_mb includes resident Inception; generation_extra_gpu_mb is peak minus allocated memory before sampling",
+  "note": "FID на малой выборке смещён; повторы seed оценивают разброс генерации, не независимого обучения",
+  "source_sha256": {
+    "evaluate.py": "d724d1c9d30b426f681287c43cc506d5d69e6651dc2958facd4c4cdb34336bd2",
+    "diffusion.py": "eb0e1a05f891fb67e3e7657e44cbc3467e2f88a7509efc98d48dbdfe25574808",
+    "model.py": "b8f7f96dd9bd30d7d74128ff199f31db2fd205a3b751f5689ca9dd0b0ea86269",
+    "data.py": "2b74e41c011443a8242c522332ec4ef5b077d789227097f95bcac8d2edd69410"
+  },
+  "checkpoint_sha256": "2c325ce0c696e8821a530270d41a85bb2fb72b03ed76a788fcd33eea40dc8bf7",
+  "finished_utc": "2026-12-12T12:02:41.380591+00:00",
+  "rows": 1
+}

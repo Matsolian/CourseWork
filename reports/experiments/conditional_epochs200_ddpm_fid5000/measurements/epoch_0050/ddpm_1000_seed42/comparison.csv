@@ -1,0 +1,2 @@
+sampler,steps,fid,count,split,seed,seconds,seconds_per_image,peak_gpu_mb,generation_extra_gpu_mb
+ddpm,1000,61.7785530090332,5000,val,42,125.03845483401165,0.025007690966802328,414.74365234375,186.69091796875
