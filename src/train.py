@@ -2,10 +2,12 @@
 
 import argparse
 import csv
+import hashlib
 import json
 import os
 from pathlib import Path
 import random
+import shutil
 import subprocess
 import sys
 import time
@@ -69,13 +71,58 @@ def run_epoch(model, loader, diffusion, device, seed, optimizer=None, deadline=N
     return total / seen
 
 
-def train(config, device, limit=None):
+def rng_state(loader):
+    numpy = np.random.get_state()
+    return {'python': random.getstate(),
+        'numpy': (numpy[0], numpy[1].tolist(), numpy[2], numpy[3], numpy[4]),
+        'torch': torch.get_rng_state(),
+        'cuda': torch.cuda.get_rng_state_all() if torch.cuda.is_available() else [],
+        'loader': loader.generator.get_state() if loader.generator is not None else None}
+
+
+def restore_rng(state, loader):
+    random.setstate(state['python'])
+    numpy = state['numpy']
+    np.random.set_state((numpy[0], np.array(numpy[1], dtype=np.uint32), *numpy[2:]))
+    torch.set_rng_state(state['torch'].cpu())
+    if state['cuda'] and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all([value.cpu() for value in state['cuda']])
+    if state['loader'] is not None and loader.generator is not None:
+        loader.generator.set_state(state['loader'].cpu())
+
+
+def load_resume(path, config):
+    """Продолжение только в новую папку и без скрытой смены гиперпараметров."""
+    path = Path(path)
+    checkpoint = torch.load(path, map_location='cpu', weights_only=True)
+    allowed = {'name', 'output_root', 'epochs', 'checkpoint_epochs', 'early_stopping', 'max_hours'}
+    original = checkpoint['config']
+    changed = [key for key in set(original) | set(config)
+        if key not in allowed and original.get(key) != config.get(key)]
+    if changed:
+        raise ValueError(f'При продолжении изменены управляющие настройки: {sorted(changed)}')
+    if config['epochs'] <= checkpoint['epoch']:
+        raise ValueError('epochs должно быть больше эпохи исходного checkpoint')
+    with (path.parent / 'history.csv').open() as file:
+        history = [{key: int(value) if key in ('epoch', 'optimizer_steps') else float(value)
+            for key, value in row.items()} for row in csv.DictReader(file)]
+    if [row['epoch'] for row in history] != list(range(1, checkpoint['epoch'] + 1)):
+        raise ValueError('Для продолжения нужен last.pt с полной согласованной history.csv')
+    if not (path.parent / 'best.pt').is_file():
+        raise ValueError('Отсутствует исходный best.pt')
+    return checkpoint, history
+
+
+def train(config, device, limit=None, resume=None):
     set_seed(config['seed'])
     if config['epochs'] < 1 or config['patience'] < 1 or config['max_hours'] <= 0:
         raise ValueError('epochs, patience и max_hours должны быть положительными')
     checkpoint_epochs = config.get('checkpoint_epochs', [])
     if any(not isinstance(epoch, int) or not 1 <= epoch <= config['epochs'] for epoch in checkpoint_epochs):
         raise ValueError('checkpoint_epochs должны быть номерами эпох от 1 до epochs')
+    if resume is not None and limit is not None:
+        raise ValueError('Продолжение smoke-запуска не поддерживается')
+    source, history = load_resume(resume, config) if resume is not None else (None, [])
     output = Path(config['output_root']) / config['name']
     # Не перезаписываем чужие результаты и ранее обученные веса.
     output.mkdir(parents=True, exist_ok=False)
@@ -84,6 +131,10 @@ def train(config, device, limit=None):
         [sys.executable, '-m', 'pip', 'freeze'], text=True))
     train_loader, val_loader, train_idx, val_idx = make_loaders(
         config['data_root'], config['batch_size'], config['seed'], config['workers'], limit)
+    if source is not None:
+        with np.load(Path(resume).parent / 'split.npz') as split:
+            if not np.array_equal(train_idx, split['train']) or not np.array_equal(val_idx, split['val']):
+                raise ValueError('Индексы train/validation отличаются от исходного запуска')
     np.savez(output / 'split.npz', train=train_idx, val=val_idx)
     model = make_model(config).to(device)
     diffusion = Diffusion(config['diffusion_steps'], config['schedule'], device)
@@ -95,16 +146,44 @@ def train(config, device, limit=None):
         torch.cuda.reset_peak_memory_stats()
     start = time.perf_counter()
     deadline = start + config['max_hours'] * 3600
-    best, bad_epochs, history = float('inf'), 0, []
+    best, bad_epochs = float('inf'), 0
     progress = {'optimizer_steps': 0}
+    start_epoch, previous_seconds = 0, 0.
+    if source is not None:
+        model.load_state_dict(source['model'])
+        optimizer.load_state_dict(source['optimizer'])
+        scheduler.load_state_dict(source['scheduler'])
+        start_epoch = source['epoch']
+        best = min(row['val_loss'] for row in history)
+        best_epoch = min(history, key=lambda row: row['val_loss'])['epoch']
+        bad_epochs = start_epoch - best_epoch
+        previous_seconds = history[-1]['seconds']
+        progress['optimizer_steps'] = source.get('optimizer_steps', start_epoch * len(train_loader))
+        shutil.copyfile(Path(resume).parent / 'best.pt', output / 'best.pt')
+        shutil.copyfile(resume, output / f'epoch_{start_epoch:04d}.pt')
+        if 'rng_state' in source:
+            restore_rng(source['rng_state'], train_loader)
+        metadata = {'source_checkpoint': str(Path(resume).resolve()),
+            'source_sha256': hashlib.sha256(Path(resume).read_bytes()).hexdigest(),
+            'source_epoch': start_epoch, 'rng_restored': 'rng_state' in source,
+            'inherited_history_epochs': start_epoch,
+            'optimizer_steps_inferred': 'optimizer_steps' not in source,
+            'rng_note': 'Restored' if 'rng_state' in source else
+                'Legacy checkpoint: RNG and shuffle restarted from training seed; not an exact uninterrupted trajectory.'}
+        (output / 'resume.json').write_text(json.dumps(metadata, indent=2))
+        print(f'Продолжение с эпохи {start_epoch}; RNG восстановлен: {metadata["rng_restored"]}', flush=True)
     stop_reason = 'epochs_completed'
-    for epoch in range(1, config['epochs'] + 1):
+    for epoch in range(start_epoch + 1, config['epochs'] + 1):
         if time.perf_counter() >= deadline:
             stop_reason = 'time_budget'
             break
         train_loss = run_epoch(model, train_loader, diffusion, device,
             config['seed'] + epoch, optimizer, deadline, progress)
         if train_loss is None:
+            stop_reason = 'time_budget'
+            break
+        if time.perf_counter() >= deadline:
+            # Не выдаём незавершённую эпоху за полноценный checkpoint.
             stop_reason = 'time_budget'
             break
         val_loss = run_epoch(model, val_loader, diffusion, device, config['seed'] + 10000)
@@ -118,14 +197,15 @@ def train(config, device, limit=None):
         checkpoint = {'model': model.state_dict(), 'optimizer': optimizer.state_dict(),
             'scheduler': scheduler.state_dict(), 'config': config, 'epoch': epoch,
             'val_loss': val_loss, 'parameters': parameters,
-            'optimizer_steps': progress['optimizer_steps']}
+            'optimizer_steps': progress['optimizer_steps'],
+            'rng_state': rng_state(train_loader)}
         torch.save(checkpoint, output / 'last.pt')
         if improved:
             torch.save(checkpoint, output / 'best.pt')
         if epoch in checkpoint_epochs:
             torch.save(checkpoint, output / f'epoch_{epoch:04d}.pt')
         row = {'epoch': epoch, 'train_loss': train_loss, 'val_loss': val_loss,
-            'lr': lr, 'seconds': time.perf_counter() - start,
+            'lr': lr, 'seconds': previous_seconds + time.perf_counter() - start,
             'optimizer_steps': progress['optimizer_steps']}
         history.append(row)
         with (output / 'history.csv').open('w') as file:
@@ -165,7 +245,8 @@ def train(config, device, limit=None):
         'gpu_name': torch.cuda.get_device_name() if device == 'cuda' else None,
         'peak_gpu_mb': torch.cuda.max_memory_allocated() / 2**20 if device == 'cuda' else None,
         'optimizer_steps': progress['optimizer_steps'], 'stop_reason': stop_reason,
-        'saved_epoch_checkpoints': [epoch for epoch in checkpoint_epochs if epoch <= len(history)],
+        'saved_epoch_checkpoints': sorted(int(path.stem.split('_')[1]) for path in output.glob('epoch_*.pt')),
+        'resumed_from_epoch': start_epoch, 'new_epochs': len(history) - start_epoch,
         'smoke_test': limit is not None}
     (output / 'summary.json').write_text(json.dumps(summary, indent=2))
     return output
@@ -188,7 +269,10 @@ def main():
     parser.add_argument('--name', help='Имя новой папки эксперимента вместо name из JSON')
     parser.add_argument('--device', choices=['cpu', 'cuda'], default='cuda' if torch.cuda.is_available() else 'cpu')
     parser.add_argument('--smoke', action='store_true', help='1 эпоха, 64 изображения; не оценка качества')
+    parser.add_argument('--resume', help='Исходный last.pt; продолжение только в новую папку')
     args = parser.parse_args()
+    if args.resume and args.smoke:
+        parser.error('--resume нельзя сочетать с --smoke')
     config = json.loads(Path(args.config).read_text())
     if args.name:
         if Path(args.name).name != args.name or args.name in ('.', '..'):
@@ -202,7 +286,7 @@ def main():
     if output.exists():
         parser.error(f'Папка {output} уже существует. Укажи новое имя через --name; старые результаты сохранены.')
     print(f'Результаты будут сохранены в {output}', flush=True)
-    print(train(config, args.device, limit=64 if args.smoke else None))
+    print(train(config, args.device, limit=64 if args.smoke else None, resume=args.resume))
 
 
 if __name__ == '__main__':
