@@ -1,0 +1,146 @@
+[
+  {
+    "seed": 42,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 0,
+    "super_resolution": true
+  },
+  {
+    "seed": 43,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 0,
+    "super_resolution": true
+  },
+  {
+    "seed": 44,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 0,
+    "super_resolution": true
+  },
+  {
+    "seed": 42,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 1,
+    "super_resolution": true
+  },
+  {
+    "seed": 43,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 1,
+    "super_resolution": true
+  },
+  {
+    "seed": 44,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 1,
+    "super_resolution": true
+  },
+  {
+    "seed": 42,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 3,
+    "super_resolution": true
+  },
+  {
+    "seed": 43,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 3,
+    "super_resolution": true
+  },
+  {
+    "seed": 44,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 3,
+    "super_resolution": true
+  },
+  {
+    "seed": 42,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 5,
+    "super_resolution": true
+  },
+  {
+    "seed": 43,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 5,
+    "super_resolution": true
+  },
+  {
+    "seed": 44,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 5,
+    "super_resolution": true
+  },
+  {
+    "seed": 42,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 7,
+    "super_resolution": true
+  },
+  {
+    "seed": 43,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 7,
+    "super_resolution": true
+  },
+  {
+    "seed": 44,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 7,
+    "super_resolution": true
+  },
+  {
+    "seed": 42,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 8,
+    "super_resolution": true
+  },
+  {
+    "seed": 43,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 8,
+    "super_resolution": true
+  },
+  {
+    "seed": 44,
+    "steps": 50,
+    "count": 1,
+    "sampler": "ddim",
+    "class_id": 8,
+    "super_resolution": true
+  }
+]

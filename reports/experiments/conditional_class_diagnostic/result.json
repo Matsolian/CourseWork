@@ -1,0 +1,114 @@
+{
+  "checkpoint_epoch": 200,
+  "class_names": [
+    "Самолёт",
+    "Автомобиль",
+    "Птица",
+    "Кошка",
+    "Олень",
+    "Собака",
+    "Лягушка",
+    "Лошадь",
+    "Корабль",
+    "Грузовик"
+  ],
+  "train_counts": [
+    4500,
+    4500,
+    4500,
+    4500,
+    4500,
+    4500,
+    4500,
+    4500,
+    4500,
+    4500
+  ],
+  "val_counts": [
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500
+  ],
+  "data_labels_and_saved_split_match": true,
+  "probe_validation_indices": [
+    332,
+    60,
+    18,
+    141,
+    153,
+    27,
+    23,
+    12,
+    62,
+    16
+  ],
+  "probe_noise_seed": 42,
+  "timestep_probes": [
+    {
+      "timestep": 0,
+      "onnx_max_abs_error": 6.9141387939453125e-06,
+      "mean_class_pair_rms": 0.042093973606824875,
+      "cat_dog_rms": 0.026235338300466537,
+      "prediction_rms": 0.607967734336853,
+      "correct_label_noise_mse": 0.6207141876220703,
+      "shifted_label_noise_mse": 0.6214255094528198
+    },
+    {
+      "timestep": 100,
+      "onnx_max_abs_error": 2.1457672119140625e-06,
+      "mean_class_pair_rms": 0.04174023121595383,
+      "cat_dog_rms": 0.018686363473534584,
+      "prediction_rms": 0.9618746042251587,
+      "correct_label_noise_mse": 0.08386457711458206,
+      "shifted_label_noise_mse": 0.08597657084465027
+    },
+    {
+      "timestep": 500,
+      "onnx_max_abs_error": 1.4901161193847656e-06,
+      "mean_class_pair_rms": 0.021723786368966103,
+      "cat_dog_rms": 0.007482060696929693,
+      "prediction_rms": 1.0000627040863037,
+      "correct_label_noise_mse": 0.006273633800446987,
+      "shifted_label_noise_mse": 0.00684881629422307
+    },
+    {
+      "timestep": 999,
+      "onnx_max_abs_error": 1.6689300537109375e-06,
+      "mean_class_pair_rms": 0.003193321404978633,
+      "cat_dog_rms": 0.0012667939299717546,
+      "prediction_rms": 1.0043470859527588,
+      "correct_label_noise_mse": 3.1873885745881125e-05,
+      "shifted_label_noise_mse": 3.4105443774024025e-05
+    }
+  ],
+  "api_checks": [
+    {
+      "class_id": 0,
+      "name": "Самолёт",
+      "matches_direct_onnx": true
+    },
+    {
+      "class_id": 1,
+      "name": "Автомобиль",
+      "matches_direct_onnx": true
+    },
+    {
+      "class_id": 8,
+      "name": "Корабль",
+      "matches_direct_onnx": true
+    }
+  ],
+  "weights_unchanged": true,
+  "sha256": {
+    "runs/conditional_lr_floor200/epoch_0200.pt": "6311b4a8965d58874d8917ca164b5c3cf0a8b378fd7a9e5ac09f491a61fa15a3",
+    "models/conditional_lr_floor200.onnx": "07482203816f7a5bd2b053a690eb255e74fe421695187dddb925470fe40ffa67"
+  },
+  "note": "10 validation images, one per class; noise MSE and class sensitivity are not FID or class accuracy."
+}

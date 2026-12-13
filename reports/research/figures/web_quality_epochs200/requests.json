@@ -1,0 +1,242 @@
+[
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 25,
+    "sampler": "ddim",
+    "class_id": 0,
+    "super_resolution": false,
+    "seconds": 0.12533253800029343,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 50,
+    "sampler": "ddim",
+    "class_id": 0,
+    "super_resolution": false,
+    "seconds": 0.20133427099972323,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 100,
+    "sampler": "ddim",
+    "class_id": 0,
+    "super_resolution": false,
+    "seconds": 0.40876868499981356,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 1000,
+    "sampler": "ddpm",
+    "class_id": 0,
+    "super_resolution": false,
+    "seconds": 4.1162726659995315,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 25,
+    "sampler": "ddim",
+    "class_id": 1,
+    "super_resolution": false,
+    "seconds": 0.1027312370006257,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 50,
+    "sampler": "ddim",
+    "class_id": 1,
+    "super_resolution": false,
+    "seconds": 0.20482442899992748,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 100,
+    "sampler": "ddim",
+    "class_id": 1,
+    "super_resolution": false,
+    "seconds": 0.41119850699942617,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 1000,
+    "sampler": "ddpm",
+    "class_id": 1,
+    "super_resolution": false,
+    "seconds": 4.118324287999712,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 25,
+    "sampler": "ddim",
+    "class_id": 3,
+    "super_resolution": false,
+    "seconds": 0.10134865700001683,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 50,
+    "sampler": "ddim",
+    "class_id": 3,
+    "super_resolution": false,
+    "seconds": 0.20188802399934502,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 100,
+    "sampler": "ddim",
+    "class_id": 3,
+    "super_resolution": false,
+    "seconds": 0.4046837460000461,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 1000,
+    "sampler": "ddpm",
+    "class_id": 3,
+    "super_resolution": false,
+    "seconds": 4.0991146970000045,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 25,
+    "sampler": "ddim",
+    "class_id": 5,
+    "super_resolution": false,
+    "seconds": 0.10253583500070818,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 50,
+    "sampler": "ddim",
+    "class_id": 5,
+    "super_resolution": false,
+    "seconds": 0.20397761300046113,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 100,
+    "sampler": "ddim",
+    "class_id": 5,
+    "super_resolution": false,
+    "seconds": 0.412215162999928,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 1000,
+    "sampler": "ddpm",
+    "class_id": 5,
+    "super_resolution": false,
+    "seconds": 4.099037781000334,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 25,
+    "sampler": "ddim",
+    "class_id": 7,
+    "super_resolution": false,
+    "seconds": 0.10264355299932504,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 50,
+    "sampler": "ddim",
+    "class_id": 7,
+    "super_resolution": false,
+    "seconds": 0.20373931999984052,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 100,
+    "sampler": "ddim",
+    "class_id": 7,
+    "super_resolution": false,
+    "seconds": 0.40527104800003144,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 1000,
+    "sampler": "ddpm",
+    "class_id": 7,
+    "super_resolution": false,
+    "seconds": 4.101362135000272,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 25,
+    "sampler": "ddim",
+    "class_id": 8,
+    "super_resolution": false,
+    "seconds": 0.10468024800047715,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 50,
+    "sampler": "ddim",
+    "class_id": 8,
+    "super_resolution": false,
+    "seconds": 0.21054668099986884,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 100,
+    "sampler": "ddim",
+    "class_id": 8,
+    "super_resolution": false,
+    "seconds": 0.40941165299955173,
+    "model": "conditional_unet_epochs200.onnx"
+  },
+  {
+    "seed": 42,
+    "count": 4,
+    "steps": 1000,
+    "sampler": "ddpm",
+    "class_id": 8,
+    "super_resolution": false,
+    "seconds": 4.106902599000023,
+    "model": "conditional_unet_epochs200.onnx"
+  }
+]
