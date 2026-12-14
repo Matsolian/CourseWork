@@ -1,0 +1,14 @@
+{
+  "status": "running",
+  "class_ids": [
+    0,
+    1,
+    8
+  ],
+  "local_labels": [
+    0,
+    1,
+    2
+  ],
+  "original_files": 132
+}

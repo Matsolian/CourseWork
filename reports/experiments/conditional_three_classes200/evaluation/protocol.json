@@ -1,0 +1,72 @@
+{
+  "version": 2,
+  "started_utc": "2026-12-18T19:45:58.073286+00:00",
+  "checkpoint": "/home/maaric/Documents/ВУЗ/ИСИИ/CourseWork/runs/conditional_three_classes200/epoch_0200.pt",
+  "checkpoint_epoch": 200,
+  "config": {
+    "name": "conditional_three_classes200",
+    "model": "unet",
+    "width": 64,
+    "num_classes": 3,
+    "class_ids": [
+      0,
+      1,
+      8
+    ],
+    "schedule": "linear",
+    "diffusion_steps": 1000,
+    "seed": 42,
+    "batch_size": 128,
+    "epochs": 200,
+    "lr": 0.0002,
+    "scheduler_min_lr": 1e-05,
+    "patience": 10,
+    "early_stopping": false,
+    "checkpoint_epochs": [
+      50,
+      100,
+      150,
+      200
+    ],
+    "workers": 0,
+    "max_hours": 6,
+    "data_root": "data",
+    "output_root": "runs"
+  },
+  "count": 1500,
+  "split": "val",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "batch_size": 64,
+  "ddpm_steps": [],
+  "ddim_steps": [
+    50
+  ],
+  "feature": 2048,
+  "normalize": true,
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5090",
+  "torch": "2.15.0+cu132",
+  "cuda": "13.2",
+  "class_sampling": "cyclic local 0..2; CIFAR IDs [0, 1, 8]; balanced when count divisible by num_classes",
+  "class_ids": [
+    0,
+    1,
+    8
+  ],
+  "timing": "sampling only; synchronize CUDA before and after every measured batch; PNG/FID excluded",
+  "memory": "peak_gpu_mb includes resident Inception; generation_extra_gpu_mb is peak minus allocated memory before sampling",
+  "note": "FID на малой выборке смещён; повторы seed оценивают разброс генерации, не независимого обучения",
+  "source_sha256": {
+    "evaluate.py": "f5717ba345b166b03f04b48d5998c9128cfc0f7925afdf19898c180f44525611",
+    "diffusion.py": "eb0e1a05f891fb67e3e7657e44cbc3467e2f88a7509efc98d48dbdfe25574808",
+    "model.py": "24425c7e6e0f93c6b0aa7e825aaf24f1dcea8a257ad8e8145f409f203db39d64",
+    "data.py": "a9e9e379c65f978d5a5727f78516114a04e02b4a698ce430ad3a8f50dfb62cb9"
+  },
+  "checkpoint_sha256": "dd0dc243e23345317841d6c3b74407805f3ca9b8b6f96cbd31e5ac547f6e7e9b",
+  "finished_utc": "2026-12-18T19:46:09.185158+00:00",
+  "rows": 3
+}
