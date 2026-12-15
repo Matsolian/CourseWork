@@ -1,0 +1,5 @@
+{
+  "same_epoch_and_steps": true,
+  "ema_state_matches_dedicated_checkpoint": true,
+  "raw_matches_previous_run": true
+}

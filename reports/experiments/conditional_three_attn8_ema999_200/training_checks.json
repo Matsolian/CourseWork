@@ -1,0 +1,12 @@
+{
+  "same_split": true,
+  "same_epoch_and_optimizer_steps": true,
+  "shared_initial_weights_match": true,
+  "initial_rng_matches": true,
+  "parameters": {
+    "control": 2040707,
+    "attention": 2304387
+  },
+  "lr_trajectories_match": false,
+  "first_lr_difference_epoch": 48
+}

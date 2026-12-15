@@ -1,0 +1,3 @@
+{'sampler': 'ddim', 'steps': 50, 'fid': 76.91847229003906, 'count': 1500, 'split': 'val', 'seed': 42, 'seconds': 2.0073385879986745, 'seconds_per_image': 0.0013382257253324497, 'peak_gpu_mb': 414.7421875, 'generation_extra_gpu_mb': 186.69091796875}
+{'sampler': 'ddim', 'steps': 50, 'fid': 76.90924835205078, 'count': 1500, 'split': 'val', 'seed': 43, 'seconds': 1.9860635189907043, 'seconds_per_image': 0.001324042345993803, 'peak_gpu_mb': 414.7421875, 'generation_extra_gpu_mb': 186.69091796875}
+{'sampler': 'ddim', 'steps': 50, 'fid': 76.78559875488281, 'count': 1500, 'split': 'val', 'seed': 44, 'seconds': 1.984516212998642, 'seconds_per_image': 0.0013230108086657614, 'peak_gpu_mb': 414.7421875, 'generation_extra_gpu_mb': 186.69091796875}

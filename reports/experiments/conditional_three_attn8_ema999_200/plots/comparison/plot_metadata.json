@@ -1,0 +1,10 @@
+{
+  "history_sha256": {
+    "conditional_three_ema999_200": "259bca21eea680e7e0339b0c6f6da61fe9a96ae0ca7abbeaba42437deb14cb56",
+    "conditional_three_attn8_ema999_200": "82b5c8bd8e0633543cac5bce3df436f504866baaee84e07e8ff2b52ef2ccb0a0"
+  },
+  "smoothing": null,
+  "metric": "raw model train/validation noise MSE, not FID or EMA loss",
+  "full_loss_axis": "starts at zero",
+  "late_loss_axis": "autoscaled"
+}

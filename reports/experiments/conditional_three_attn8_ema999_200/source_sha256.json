@@ -1,0 +1,22 @@
+{
+  "src/__init__.py": "dd2c1743fc9384f61c850d3b3355fddc71be50d3bb16bb6a370d6978c623462e",
+  "src/api.py": "aaeaf0e98353f91c1b0b47827d17c8d2c2f8f823133fa3ec0e6bd29ab3e7bf7f",
+  "src/compare.py": "3c41557e384c5cd0f17bc3f9cfc0179c858cbc370391d50d308bf99e70f986dc",
+  "src/comparison.py": "70bde8df090dc7736ce3759e252c5dc4eac2fcf928907ae51d1687263d94616a",
+  "src/data.py": "a9e9e379c65f978d5a5727f78516114a04e02b4a698ce430ad3a8f50dfb62cb9",
+  "src/dataset_preview.py": "27e5b690a1d19aa23d3b6265f818eb79cad24e98f2a8508de0cc9fb630f97ca9",
+  "src/diffusion.py": "eb0e1a05f891fb67e3e7657e44cbc3467e2f88a7509efc98d48dbdfe25574808",
+  "src/ema.py": "281cc9ee8eda9381e0fc7817659697896291183051a8c3c887a39ac3d39a2b19",
+  "src/epoch_sampler_study.py": "a98cf6e3541369d2d18664feb8fcf8d08a851cb4d5fcf9b0b0bf3cbaa54cca5c",
+  "src/epoch_study.py": "bfd51523ed7856f7cf3d75f7c526564560ca5353a0fcb88046d24da7475c696d",
+  "src/evaluate.py": "cdd3529499e50ca829260713f8eb1dabee4f1566b3e328bc8932e6e0e6957428",
+  "src/experiments.py": "145354d93deb2a83f6229d906380a96d3b0076887d174a8fb027648161c66650",
+  "src/export_onnx.py": "64b29f2fd1e0e267e8e4ad68be4ef8ef62eb73a4baf6c6813d0051c7a51e4df6",
+  "src/history.py": "0f4842adeac8ac29d8ba3dfb82eda8740741a39c06dbe6f19ca704454d01cb60",
+  "src/model.py": "2c0df9eef283537b696d7b863a95be3cbb7e855188e30e0e5f2abe98cdd7ef09",
+  "src/plot_epoch_fid.py": "d5eb7738bf4ada6d72d812b892147030d9cc2ea5fc605b349c8eca8abd54b6bd",
+  "src/plot_training.py": "f0bc4c6489d53d0f357a305e06c75d79fccfa6693fb9d43266412edea68dcba1",
+  "src/super_resolution.py": "5f63e67f0d0d3015d635032cce84327f8b145e1ad16458bfd565be4f809178e6",
+  "src/train.py": "dc8869fdbab54cd1b6bf838dff230d9430ae488e4aba6daaeefbc744de57c940",
+  "configs/conditional_three_attn8_ema999_200.json": "88fb068a26256c0b6bfe5375a437c606d0655da60d840af618fbf06f13aee884"
+}

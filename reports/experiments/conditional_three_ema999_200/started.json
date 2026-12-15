@@ -1,0 +1,40 @@
+{
+  "status": "running",
+  "config": {
+    "name": "conditional_three_ema999_200",
+    "model": "unet",
+    "width": 64,
+    "num_classes": 3,
+    "class_ids": [
+      0,
+      1,
+      8
+    ],
+    "schedule": "linear",
+    "diffusion_steps": 1000,
+    "seed": 42,
+    "batch_size": 128,
+    "epochs": 200,
+    "lr": 0.0002,
+    "scheduler_min_lr": 1e-05,
+    "ema_decay": 0.999,
+    "patience": 10,
+    "early_stopping": false,
+    "checkpoint_epochs": [
+      50,
+      100,
+      150,
+      200
+    ],
+    "workers": 0,
+    "max_hours": 6,
+    "data_root": "data",
+    "output_root": "runs"
+  },
+  "original_files": 166,
+  "weights": [
+    "raw",
+    "ema"
+  ],
+  "ema_initial_weight_at_target": 6.142573910421926e-10
+}

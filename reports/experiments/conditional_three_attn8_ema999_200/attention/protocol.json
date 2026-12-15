@@ -1,0 +1,77 @@
+{
+  "version": 2,
+  "started_utc": "2026-12-18T20:48:25.085512+00:00",
+  "checkpoint": "/home/maaric/Documents/ВУЗ/ИСИИ/CourseWork/runs/conditional_three_attn8_ema999_200/epoch_0200_ema.pt",
+  "checkpoint_epoch": 200,
+  "config": {
+    "name": "conditional_three_attn8_ema999_200",
+    "model": "unet",
+    "width": 64,
+    "num_classes": 3,
+    "class_ids": [
+      0,
+      1,
+      8
+    ],
+    "attention_8x8": true,
+    "schedule": "linear",
+    "diffusion_steps": 1000,
+    "seed": 42,
+    "batch_size": 128,
+    "epochs": 200,
+    "lr": 0.0002,
+    "scheduler_min_lr": 1e-05,
+    "ema_decay": 0.999,
+    "patience": 10,
+    "early_stopping": false,
+    "checkpoint_epochs": [
+      50,
+      100,
+      150,
+      200
+    ],
+    "workers": 0,
+    "max_hours": 6,
+    "data_root": "data",
+    "output_root": "runs"
+  },
+  "count": 1500,
+  "split": "val",
+  "weights_kind": "ema",
+  "ema_decay": 0.999,
+  "ema_updates": 21200,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "batch_size": 64,
+  "ddpm_steps": [],
+  "ddim_steps": [
+    50
+  ],
+  "feature": 2048,
+  "normalize": true,
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5090",
+  "torch": "2.15.0+cu132",
+  "cuda": "13.2",
+  "class_sampling": "cyclic local 0..2; CIFAR IDs [0, 1, 8]; balanced when count divisible by num_classes",
+  "class_ids": [
+    0,
+    1,
+    8
+  ],
+  "timing": "sampling only; synchronize CUDA before and after every measured batch; PNG/FID excluded",
+  "memory": "peak_gpu_mb includes resident Inception; generation_extra_gpu_mb is peak minus allocated memory before sampling",
+  "note": "FID на малой выборке смещён; повторы seed оценивают разброс генерации, не независимого обучения",
+  "source_sha256": {
+    "evaluate.py": "cdd3529499e50ca829260713f8eb1dabee4f1566b3e328bc8932e6e0e6957428",
+    "diffusion.py": "eb0e1a05f891fb67e3e7657e44cbc3467e2f88a7509efc98d48dbdfe25574808",
+    "model.py": "2c0df9eef283537b696d7b863a95be3cbb7e855188e30e0e5f2abe98cdd7ef09",
+    "data.py": "a9e9e379c65f978d5a5727f78516114a04e02b4a698ce430ad3a8f50dfb62cb9"
+  },
+  "checkpoint_sha256": "7ef509670190e67d9bf69b65d0e8f6cf949a908ebf66f21daf671c0203d90c51",
+  "finished_utc": "2026-12-18T20:48:36.928532+00:00",
+  "rows": 3
+}
