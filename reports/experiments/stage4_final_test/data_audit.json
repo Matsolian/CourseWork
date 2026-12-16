@@ -1,0 +1,57 @@
+{
+  "sizes": {
+    "train": 13500,
+    "validation": 1500,
+    "test": 3000
+  },
+  "class_counts": {
+    "train": {
+      "0": 4500,
+      "1": 4500,
+      "8": 4500
+    },
+    "validation": {
+      "0": 500,
+      "1": 500,
+      "8": 500
+    },
+    "test": {
+      "0": 1000,
+      "1": 1000,
+      "8": 1000
+    }
+  },
+  "exact_cross_split_duplicates": {
+    "train__validation": [],
+    "train__test": [],
+    "validation__test": []
+  },
+  "checkpoints": [
+    {
+      "name": "baseline_raw",
+      "path": "runs/conditional_three_ema999_200/epoch_0200.pt",
+      "sha256": "ee679ee702b92da65ea181b80370fab0b76fbad3ea6fe3388bbfab77b2d7bc4f",
+      "parameters": 2040707,
+      "epoch": 200,
+      "optimizer_steps": 21200
+    },
+    {
+      "name": "baseline_ema",
+      "path": "runs/conditional_three_ema999_200/epoch_0200_ema.pt",
+      "sha256": "1e84cf7ed1b90643383c9b82e2c5d4383489325cf6f83811c60127303df68b6c",
+      "parameters": 2040707,
+      "epoch": 200,
+      "optimizer_steps": 21200
+    },
+    {
+      "name": "final",
+      "path": "runs/conditional_three_attn8_ema999_200/epoch_0200_ema.pt",
+      "sha256": "7ef509670190e67d9bf69b65d0e8f6cf949a908ebf66f21daf671c0203d90c51",
+      "parameters": 2304387,
+      "epoch": 200,
+      "optimizer_steps": 21200
+    }
+  ],
+  "test_changed": false,
+  "split_matches_saved_training": true
+}

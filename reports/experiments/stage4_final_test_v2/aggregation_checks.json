@@ -1,0 +1,12 @@
+{
+  "measurements": 12,
+  "references_identical": true,
+  "reference_count": 3000,
+  "source_hashes_identical": true,
+  "diagnostic_count": 36,
+  "reviewed_failures": 12,
+  "diagnostics_match_failed_attempt": true,
+  "attention_rows": 27,
+  "tests_passed": 105,
+  "sd": "sample SD of generation seeds, not confidence interval"
+}

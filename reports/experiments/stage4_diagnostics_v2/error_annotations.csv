@@ -1,0 +1,13 @@
+id,category,observation
+class0_seed42_i0,class_ambiguity,Массивный серый объект; крылья и фюзеляж не читаются
+class0_seed42_i2,geometry,Серая прямоугольная форма сливается с фоном
+class0_seed43_i1,class_ambiguity,Зелёная композиция без устойчивого силуэта самолёта
+class0_seed44_i0,class_ambiguity,Светлый транспортный контур без ясных крыльев
+class1_seed42_i1,geometry,Вертикальный фрагмент без согласованной опорной части
+class1_seed42_i3,geometry,Части передка слипаются справа
+class1_seed43_i1,object_background,Кузов и колёса неразличимы на ярком зелёном фоне
+class1_seed44_i2,composition,Фрагменты не образуют один согласованный автомобиль
+class8_seed42_i0,class_ambiguity,Автомобильная композиция без ясной границы корпуса и воды
+class8_seed42_i2,object_background,Серая конструкция сливается с окружением
+class8_seed43_i1,class_ambiguity,Зелёная композиция без убедительных воды и корпуса
+class8_seed44_i3,geometry,Полосы и пятна без устойчивого лодочного силуэта

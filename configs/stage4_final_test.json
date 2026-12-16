@@ -1,0 +1,40 @@
+{
+  "name": "stage4_final_test",
+  "split": "test",
+  "class_ids": [0, 1, 8],
+  "count": 3000,
+  "seeds": [42, 43, 44],
+  "batch_size": 64,
+  "device": "cuda",
+  "checkpoint_epoch": 200,
+  "optimizer_steps": 21200,
+  "primary_sampler": "ddim",
+  "primary_steps": 50,
+  "super_resolution": false,
+  "studies": [
+    {
+      "name": "baseline_raw",
+      "label": "Базовая U-Net, обычные веса",
+      "checkpoint": "runs/conditional_three_ema999_200/epoch_0200.pt",
+      "weights_kind": "raw",
+      "ddpm_steps": [],
+      "ddim_steps": [50]
+    },
+    {
+      "name": "baseline_ema",
+      "label": "Базовая U-Net, EMA 0.999",
+      "checkpoint": "runs/conditional_three_ema999_200/epoch_0200_ema.pt",
+      "weights_kind": "ema",
+      "ddpm_steps": [],
+      "ddim_steps": [50]
+    },
+    {
+      "name": "final",
+      "label": "U-Net + attention 8×8, EMA 0.999",
+      "checkpoint": "runs/conditional_three_attn8_ema999_200/epoch_0200_ema.pt",
+      "weights_kind": "ema",
+      "ddpm_steps": [1000],
+      "ddim_steps": [50]
+    }
+  ]
+}

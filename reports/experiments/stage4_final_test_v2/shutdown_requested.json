@@ -1,0 +1,7 @@
+{
+  "command": "shutdown -h +2",
+  "returncode": 0,
+  "scheduled": true,
+  "completion_verified_before_scheduling": true,
+  "cancel_command": "shutdown -c"
+}

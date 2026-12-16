@@ -1,0 +1,16 @@
+{
+  "status": "completed",
+  "official_stage": 4,
+  "measurements": 12,
+  "generated_for_metrics": 36000,
+  "diagnostic_samples": 36,
+  "analyzed_failures": 12,
+  "tests_passed": 105,
+  "protected_files_unchanged": 766,
+  "report": "reports/research/28_stage4_test_results.md",
+  "errors": "reports/research/27_stage4_error_analysis.md",
+  "artifact_manifest_sha256": "c8b7ca7abf4bd94168f7a89a2d06a07011e58b10cdd4f99654e355200f1eef40",
+  "new_training": false,
+  "next_stage": "ONNX equivalence and separate CPU latency protocol",
+  "shutdown_authorized_by_user": true
+}

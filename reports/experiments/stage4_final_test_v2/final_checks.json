@@ -1,0 +1,41 @@
+{
+  "tests_passed": 105,
+  "pytest_warnings": 21,
+  "protected_files_checked": 766,
+  "changed_protected_files": [],
+  "png_verified": 63,
+  "svg_verified": 12,
+  "report_links_checked": 17,
+  "active_training_or_evaluation": [],
+  "website_health": {
+    "status": "ok",
+    "model": "conditional_three_attn8_ema999_epoch0200.onnx",
+    "runtime": "ONNX Runtime CPU",
+    "detail": null,
+    "conditional": true,
+    "classes": [
+      {
+        "id": 0,
+        "name": "Самолёт"
+      },
+      {
+        "id": 1,
+        "name": "Автомобиль"
+      },
+      {
+        "id": 8,
+        "name": "Корабль"
+      }
+    ],
+    "super_resolution": {
+      "ready": true,
+      "model": "super_resolution.onnx",
+      "scale": 4,
+      "detail": null
+    }
+  },
+  "frozen_plan_unchanged": true,
+  "qualitative_review_complete": true,
+  "final_report_complete": true,
+  "no_new_training": true
+}
