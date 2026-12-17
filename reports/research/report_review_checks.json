@@ -1,0 +1,15 @@
+{
+  "protected_artifacts": 678,
+  "protected_artifacts_unchanged": true,
+  "changed_protected_files": [],
+  "reports_checked": 26,
+  "broken_local_links": [],
+  "plot_source_files_checked": 54,
+  "plot_sources_unchanged": true,
+  "changed_plot_sources": [],
+  "png_figures": 19,
+  "svg_figures": 19,
+  "missing_overview_navigation": [],
+  "new_training": false,
+  "new_generation": false
+}

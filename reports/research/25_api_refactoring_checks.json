@@ -1,0 +1,21 @@
+{
+  "http_response_parity": true,
+  "excluded_fields": [
+    "seconds",
+    "sr_seconds"
+  ],
+  "tested_responses": [
+    "/health",
+    "/experiments",
+    "/sr/example?class_id=1&index=0",
+    "generate:0",
+    "generate:1",
+    "generate:8"
+  ],
+  "protected_files": 678,
+  "protected_files_unchanged": true,
+  "active_model": "conditional_three_attn8_ema999_epoch0200.onnx",
+  "tests_passed": 105,
+  "new_training": false,
+  "new_fid_evaluation": false
+}
