@@ -1,0 +1,10 @@
+{
+  "status": "failed_before_equivalence_and_latency",
+  "phase": "validate_serialized_cuda_optimized_graph",
+  "error": "onnx.checker.ValidationError: No Op registered for MemcpyFromHost with domain_version of 17",
+  "explanation": "CUDA-session serialization included an internal runtime copy node; this file is not accepted as a validated ONNX candidate",
+  "candidate": "models/conditional_three_attn8_ema999_epoch0200_cuda_optimized.onnx",
+  "source_snapshot": "benchmark_source_failed.py",
+  "original_onnx_and_checkpoint_modified": false,
+  "next_attempt": "stage5_onnx_gpu_v2; serialize CPU ORT_ENABLE_EXTENDED graph, validate with ONNX checker, then execute on CUDA"
+}

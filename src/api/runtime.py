@@ -26,7 +26,7 @@ class ModelRuntime:
         self.diffusion = None
         self.class_ids = []
         self.conditional = False
-        self.error = 'Модель не найдена. Сначала обучи и экспортируй её по инструкции README.'
+        self.error = 'Модель не найдена. Сначала обучи и экспортируй её'
         self.sr_session = None
         self.sr_error = 'SR-модель не найдена. Выполни python -m src.super_resolution и перезапусти сервер.'
         # Общий ограничитель для генерации и просмотра датасета.

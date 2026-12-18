@@ -1,0 +1,147 @@
+[
+  {
+    "provider": "CPUExecutionProvider",
+    "op": "Add",
+    "kernel_events": 1
+  },
+  {
+    "provider": "CPUExecutionProvider",
+    "op": "Cast",
+    "kernel_events": 1
+  },
+  {
+    "provider": "CPUExecutionProvider",
+    "op": "Concat",
+    "kernel_events": 2
+  },
+  {
+    "provider": "CPUExecutionProvider",
+    "op": "Div",
+    "kernel_events": 1
+  },
+  {
+    "provider": "CPUExecutionProvider",
+    "op": "Gather",
+    "kernel_events": 5
+  },
+  {
+    "provider": "CPUExecutionProvider",
+    "op": "Mul",
+    "kernel_events": 2
+  },
+  {
+    "provider": "CPUExecutionProvider",
+    "op": "Pow",
+    "kernel_events": 1
+  },
+  {
+    "provider": "CPUExecutionProvider",
+    "op": "Slice",
+    "kernel_events": 1
+  },
+  {
+    "provider": "CPUExecutionProvider",
+    "op": "Unsqueeze",
+    "kernel_events": 4
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "Add",
+    "kernel_events": 23
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "AveragePool",
+    "kernel_events": 2
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "Cast",
+    "kernel_events": 1
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "Concat",
+    "kernel_events": 3
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "Conv",
+    "kernel_events": 18
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "Cos",
+    "kernel_events": 1
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "FusedMatMul",
+    "kernel_events": 2
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "Gather",
+    "kernel_events": 1
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "Gemm",
+    "kernel_events": 7
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "InstanceNormalization",
+    "kernel_events": 11
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "MemcpyFromHost",
+    "kernel_events": 1
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "Mul",
+    "kernel_events": 13
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "QuickGelu",
+    "kernel_events": 16
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "Reshape",
+    "kernel_events": 24
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "Resize",
+    "kernel_events": 2
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "Shape",
+    "kernel_events": 13
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "Sin",
+    "kernel_events": 1
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "Slice",
+    "kernel_events": 3
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "Softmax",
+    "kernel_events": 1
+  },
+  {
+    "provider": "CUDAExecutionProvider",
+    "op": "Unsqueeze",
+    "kernel_events": 11
+  }
+]

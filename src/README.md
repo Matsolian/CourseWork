@@ -61,6 +61,8 @@ api/
 | `ema.py` | Усреднение весов; не HTTP и не обработка изображений |
 | `train.py` | Порядок обучения, validation, optimizer/scheduler, resume, сохранение |
 | `export_onnx.py` | Экспорт предсказателя шума и проверка совпадения с PyTorch |
+| `benchmark_onnx.py` | Проверка готового ONNX, dynamic batch, CPU latency U-Net и семплирования |
+| `benchmark_onnx_gpu.py` | CUDA latency, профиль providers и проверка оптимизированного FP32-кандидата |
 | `super_resolution.py` | Отдельная внешняя SR-модель, её подготовка и увеличение |
 | `dataset_preview.py` | Чтение настоящих validation-примеров без скачивания |
 

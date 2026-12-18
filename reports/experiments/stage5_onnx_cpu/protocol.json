@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "status": "completed",
+  "model": "models/conditional_three_attn8_ema999_epoch0200.onnx",
+  "checkpoint": "runs/conditional_three_attn8_ema999_200/epoch_0200_ema.pt",
+  "epoch": 200,
+  "weights_kind": "ema",
+  "config": {
+    "name": "conditional_three_attn8_ema999_200",
+    "model": "unet",
+    "width": 64,
+    "num_classes": 3,
+    "class_ids": [
+      0,
+      1,
+      8
+    ],
+    "attention_8x8": true,
+    "schedule": "linear",
+    "diffusion_steps": 1000,
+    "seed": 42,
+    "batch_size": 128,
+    "epochs": 200,
+    "lr": 0.0002,
+    "scheduler_min_lr": 1e-05,
+    "ema_decay": 0.999,
+    "patience": 10,
+    "early_stopping": false,
+    "checkpoint_epochs": [
+      50,
+      100,
+      150,
+      200
+    ],
+    "workers": 0,
+    "max_hours": 6,
+    "data_root": "data",
+    "output_root": "runs"
+  },
+  "sha256": {
+    "models/conditional_three_attn8_ema999_epoch0200.onnx": "93a2edf5158e79c2f8ad5a74e498c866823ac852c1bf959bf2bbbeb73bfb8d6a",
+    "models/conditional_three_attn8_ema999_epoch0200.json": "fb479b1f71ef2990dd4db44826bfed0cc166c1964f9b403361c303a0fb8f537b",
+    "runs/conditional_three_attn8_ema999_200/epoch_0200_ema.pt": "7ef509670190e67d9bf69b65d0e8f6cf949a908ebf66f21daf671c0203d90c51"
+  },
+  "source_sha256": {
+    "benchmark_onnx.py": "588ebb79847979a073bfd9a03a605e28bd510b81929ee4f3640ce25320d778dd",
+    "model.py": "2c0df9eef283537b696d7b863a95be3cbb7e855188e30e0e5f2abe98cdd7ef09",
+    "data.py": "a9e9e379c65f978d5a5727f78516114a04e02b4a698ce430ad3a8f50dfb62cb9",
+    "diffusion.py": "eb0e1a05f891fb67e3e7657e44cbc3467e2f88a7509efc98d48dbdfe25574808"
+  },
+  "cpu": "AMD Ryzen 7 9800X3D 8-Core Processor",
+  "logical_cpus": 16,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "torch": "2.15.0+cu132",
+  "onnx": "1.23.2",
+  "onnxruntime": "1.32.0",
+  "available_providers": [
+    "AzureExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "active_providers": [
+    "CPUExecutionProvider"
+  ],
+  "cuda_hardware_available": true,
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "gpu_onnx_latency": "not measured: CUDAExecutionProvider unavailable",
+  "threads": 4,
+  "inter_op_threads": 1,
+  "execution_mode": "ORT_SEQUENTIAL",
+  "component_batches": [
+    1,
+    4,
+    8
+  ],
+  "component_timestep": 500,
+  "component_runs": 300,
+  "pipeline_runs": 100,
+  "warmup_per_mode": 20,
+  "pipeline_modes": [
+    [
+      "ddim",
+      25,
+      4
+    ],
+    [
+      "ddim",
+      50,
+      1
+    ],
+    [
+      "ddim",
+      50,
+      4
+    ],
+    [
+      "ddpm",
+      50,
+      1
+    ],
+    [
+      "ddpm",
+      50,
+      4
+    ],
+    [
+      "ddpm",
+      1000,
+      1
+    ]
+  ],
+  "seed": 42,
+  "pipeline_cifar_id": 8,
+  "percentile_method": "numpy.percentile(method=linear)",
+  "timer": "perf_counter_ns",
+  "component_scope": "session.run; prepared CPU numpy inputs; output allocation included",
+  "pipeline_scope": "Diffusion.sample + torch/numpy adapters; fixed class; CPU; no SR/PNG/HTTP",
+  "excluded": [
+    "model load",
+    "warmup",
+    "FID",
+    "PNG/base64",
+    "HTTP/network",
+    "queue",
+    "SR"
+  ],
+  "opsets": {
+    "": 17
+  },
+  "inputs": [
+    {
+      "name": "image",
+      "type": "tensor(float)",
+      "shape": [
+        "batch",
+        3,
+        32,
+        32
+      ]
+    },
+    {
+      "name": "timestep",
+      "type": "tensor(int64)",
+      "shape": [
+        "batch"
+      ]
+    },
+    {
+      "name": "class_id",
+      "type": "tensor(int64)",
+      "shape": [
+        "batch"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "noise",
+      "type": "tensor(float)",
+      "shape": [
+        "batch",
+        3,
+        32,
+        32
+      ]
+    }
+  ],
+  "onnx_bytes": 9251500,
+  "checkpoint_bytes": 9243893,
+  "quantization": "not applied; FP32; no after-quantization size",
+  "equivalence_threshold": 0.001,
+  "preprocessing": "RGB [B,3,32,32]; training x0 in [-1,1]; noisy x_t can exceed this range; int64 t; local labels",
+  "postprocessing": "noise output has no image clamp; sampler reconstructs/clamps x0; displayed RGB=(x+1)/2",
+  "limitations": "Sequential local warm latency; repeated fixed input/seed; no concurrency. p99 from 100 pipeline samples is exploratory, not a production SLA.",
+  "equivalence_cases": 27,
+  "max_abs_error": 1.6689300537109375e-06,
+  "latency_rows": 1500
+}

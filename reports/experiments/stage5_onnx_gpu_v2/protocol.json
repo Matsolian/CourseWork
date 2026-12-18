@@ -1,0 +1,362 @@
+{
+  "version": 1,
+  "status": "completed",
+  "model": "models/conditional_three_attn8_ema999_epoch0200.onnx",
+  "checkpoint": "runs/conditional_three_attn8_ema999_200/epoch_0200_ema.pt",
+  "optimized_model": "models/conditional_three_attn8_ema999_epoch0200_optimized_fp32.onnx",
+  "config": {
+    "name": "conditional_three_attn8_ema999_200",
+    "model": "unet",
+    "width": 64,
+    "num_classes": 3,
+    "class_ids": [
+      0,
+      1,
+      8
+    ],
+    "attention_8x8": true,
+    "schedule": "linear",
+    "diffusion_steps": 1000,
+    "seed": 42,
+    "batch_size": 128,
+    "epochs": 200,
+    "lr": 0.0002,
+    "scheduler_min_lr": 1e-05,
+    "ema_decay": 0.999,
+    "patience": 10,
+    "early_stopping": false,
+    "checkpoint_epochs": [
+      50,
+      100,
+      150,
+      200
+    ],
+    "workers": 0,
+    "max_hours": 6,
+    "data_root": "data",
+    "output_root": "runs"
+  },
+  "epoch": 200,
+  "weights_kind": "ema",
+  "sha256": {
+    "models/conditional_three_attn8_ema999_epoch0200.onnx": "93a2edf5158e79c2f8ad5a74e498c866823ac852c1bf959bf2bbbeb73bfb8d6a",
+    "models/conditional_three_attn8_ema999_epoch0200.json": "fb479b1f71ef2990dd4db44826bfed0cc166c1964f9b403361c303a0fb8f537b",
+    "runs/conditional_three_attn8_ema999_200/epoch_0200_ema.pt": "7ef509670190e67d9bf69b65d0e8f6cf949a908ebf66f21daf671c0203d90c51"
+  },
+  "source_sha256": {
+    "benchmark_onnx_gpu.py": "a6686ff8c4b1d6a733f96f89b0868710854f8ed1dfee780251683ec01e2e3bff",
+    "benchmark_onnx.py": "588ebb79847979a073bfd9a03a605e28bd510b81929ee4f3640ce25320d778dd",
+    "diffusion.py": "eb0e1a05f891fb67e3e7657e44cbc3467e2f88a7509efc98d48dbdfe25574808",
+    "model.py": "2c0df9eef283537b696d7b863a95be3cbb7e855188e30e0e5f2abe98cdd7ef09",
+    "data.py": "a9e9e379c65f978d5a5727f78516114a04e02b4a698ce430ad3a8f50dfb62cb9"
+  },
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "cuda": "13.2",
+  "cudnn": 92600,
+  "torch": "2.15.0+cu132",
+  "onnxruntime": "1.32.0",
+  "onnxruntime_module": "/tmp/opencode/coursework-ort-gpu-1.32.0/onnxruntime/__init__.py",
+  "available_providers": [
+    "TensorrtExecutionProvider",
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "provider_options": {
+    "use_tf32": false
+  },
+  "precision": "FP32; no quantization; no TF32",
+  "threads": 4,
+  "inter_op_threads": 1,
+  "graph_optimization": "ORT_ENABLE_ALL for all timed variants",
+  "serialized_optimization": "CPUExecutionProvider ORT_ENABLE_EXTENDED; standard ONNX checker; no CUDA Memcpy serialization",
+  "runs": 100,
+  "component_runs": 300,
+  "warmup_per_mode": 20,
+  "component_batches": [
+    1,
+    4,
+    8
+  ],
+  "component_timestep": 500,
+  "modes": [
+    [
+      "ddim",
+      25,
+      4
+    ],
+    [
+      "ddim",
+      50,
+      1
+    ],
+    [
+      "ddim",
+      50,
+      4
+    ],
+    [
+      "ddpm",
+      50,
+      1
+    ],
+    [
+      "ddpm",
+      50,
+      4
+    ],
+    [
+      "ddpm",
+      1000,
+      1
+    ]
+  ],
+  "seed": 42,
+  "cifar_id": 8,
+  "percentile_method": "linear",
+  "timing": "perf_counter_ns; CUDA synchronize before and after every measured call",
+  "variants": {
+    "host_roundtrip": "original ONNX CUDA; session.run CPU numpy I/O; sampler CPU",
+    "resident": "original ONNX CUDA; I/O Binding with CUDA tensors; sampler CUDA",
+    "resident_optimized": "serialized optimized ONNX CUDA; same I/O Binding and CUDA sampler"
+  },
+  "controls": "same checkpoint, FP32, seeds, class, modes, batch, threads and runtime version; host vs resident also changes sampler device and RNG implementation, not isolated I/O binding effect",
+  "excludes": [
+    "warmup",
+    "model loading",
+    "HTTP",
+    "PNG/base64",
+    "SR",
+    "FID",
+    "queue"
+  ],
+  "threshold": 0.001,
+  "profile_scope": "separate session; profiling disabled for timed sessions",
+  "gpu_fallback": "CUDA required; profile verifies neural ops; CPU shape ops allowed and reported",
+  "limitations": "fixed order; uncontrolled background GPU load/clocks; fixed seed/input; p99 over 100 sampling runs exploratory, not SLA; CPU and CUDA RNG produce different initial images",
+  "active_providers": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "active_provider_options": {
+    "CPUExecutionProvider": {},
+    "CUDAExecutionProvider": {
+      "external_data_loader_chunk_bytes": "2097152",
+      "external_data_loader_pinned_memory_bytes": "33554432",
+      "sdpa_kernel": "0",
+      "use_tf32": "0",
+      "fuse_conv_bias": "0",
+      "prefer_nhwc": "0",
+      "tunable_op_max_tuning_duration_ms": "0",
+      "tunable_op_enable": "0",
+      "tunable_op_tuning_enable": "0",
+      "enable_cudnn": "1",
+      "use_ep_level_unified_stream": "0",
+      "device_id": "0",
+      "cudnn_conv1d_pad_to_nc1d": "0",
+      "cudnn_conv_algo_search": "EXHAUSTIVE",
+      "has_user_compute_stream": "0",
+      "external_data_loader_reading_threads": "4",
+      "gpu_external_empty_cache": "0",
+      "gpu_mem_limit": "18446744073709551615",
+      "gpu_external_alloc": "0",
+      "gpu_external_free": "0",
+      "arena_extend_strategy": "kNextPowerOfTwo",
+      "do_copy_in_default_stream": "1",
+      "min_num_runs_before_cuda_graph_capture": "2",
+      "enable_cuda_graph": "0",
+      "user_compute_stream": "0",
+      "cudnn_conv_use_max_workspace": "1"
+    }
+  },
+  "inputs": [
+    {
+      "name": "image",
+      "type": "tensor(float)",
+      "shape": [
+        "batch",
+        3,
+        32,
+        32
+      ]
+    },
+    {
+      "name": "timestep",
+      "type": "tensor(int64)",
+      "shape": [
+        "batch"
+      ]
+    },
+    {
+      "name": "class_id",
+      "type": "tensor(int64)",
+      "shape": [
+        "batch"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "noise",
+      "type": "tensor(float)",
+      "shape": [
+        "batch",
+        3,
+        32,
+        32
+      ]
+    }
+  ],
+  "max_abs_error": 1.0013580322265625e-05,
+  "equivalence_cases": 81,
+  "latency_rows": 4500,
+  "original_onnx_bytes": 9251500,
+  "optimized_onnx_bytes": 9245370,
+  "optimized_onnx_sha256": "2e2eb7450794ad7ee9c40b2f4b55a475eda67f4c6998ae48e08357cf2864f412",
+  "provider_assignment": [
+    {
+      "provider": "CPUExecutionProvider",
+      "op": "Add",
+      "kernel_events": 1
+    },
+    {
+      "provider": "CPUExecutionProvider",
+      "op": "Cast",
+      "kernel_events": 1
+    },
+    {
+      "provider": "CPUExecutionProvider",
+      "op": "Concat",
+      "kernel_events": 2
+    },
+    {
+      "provider": "CPUExecutionProvider",
+      "op": "Div",
+      "kernel_events": 1
+    },
+    {
+      "provider": "CPUExecutionProvider",
+      "op": "Gather",
+      "kernel_events": 5
+    },
+    {
+      "provider": "CPUExecutionProvider",
+      "op": "Mul",
+      "kernel_events": 2
+    },
+    {
+      "provider": "CPUExecutionProvider",
+      "op": "Pow",
+      "kernel_events": 1
+    },
+    {
+      "provider": "CPUExecutionProvider",
+      "op": "Slice",
+      "kernel_events": 1
+    },
+    {
+      "provider": "CPUExecutionProvider",
+      "op": "Unsqueeze",
+      "kernel_events": 4
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "Add",
+      "kernel_events": 23
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "AveragePool",
+      "kernel_events": 2
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "Cast",
+      "kernel_events": 1
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "Concat",
+      "kernel_events": 3
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "Conv",
+      "kernel_events": 18
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "Cos",
+      "kernel_events": 1
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "FusedMatMul",
+      "kernel_events": 2
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "Gather",
+      "kernel_events": 1
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "Gemm",
+      "kernel_events": 7
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "InstanceNormalization",
+      "kernel_events": 11
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "MemcpyFromHost",
+      "kernel_events": 1
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "Mul",
+      "kernel_events": 13
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "QuickGelu",
+      "kernel_events": 16
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "Reshape",
+      "kernel_events": 24
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "Resize",
+      "kernel_events": 2
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "Shape",
+      "kernel_events": 13
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "Sin",
+      "kernel_events": 1
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "Slice",
+      "kernel_events": 3
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "Softmax",
+      "kernel_events": 1
+    },
+    {
+      "provider": "CUDAExecutionProvider",
+      "op": "Unsqueeze",
+      "kernel_events": 11
+    }
+  ]
+}

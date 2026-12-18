@@ -6,7 +6,10 @@
 Новые обучения остановлены. **Этап 4 завершён:**
 [метрики на test и выводы](reports/research/28_stage4_test_results.md),
 [12 ошибок и интерпретация](reports/research/27_stage4_error_analysis.md).
-Следующий этап методички — оформление ONNX и отдельные замеры CPU latency.
+**Этап 5 выполнен:** [CPU ONNX latency](reports/research/30_stage5_onnx_results.md),
+[GPU latency и проверка оптимизированного графа](reports/research/33_stage5_gpu_results.md),
+[model card](models/model_card.md). GPU Runtime запускается изолированно;
+модель сайта и её CPU Runtime не заменены.
 
 На test из 3000 изображений трёх классов: итоговая U-Net + attention,
 EMA 0.999, эпоха 200 получила **FID 56.97 ± 0.13 (DDIM-50)** и
@@ -196,7 +199,16 @@ python -m uvicorn src.api:app --host 127.0.0.1 --port 8008
 Без обученного ONNX и соседнего JSON страница доступна, но генерация вернёт понятную ошибку.
 Для другой модели: `MODEL_PATH=models/cosine.onnx python -m uvicorn src.api:app`.
 Не публикуй учебный сервер в интернете без аутентификации и ограничения запросов.
-Docker и полноценные замеры latency остаются задачами следующих этапов.
+CPU latency вычислительного пайплайна измерена отдельно:
+[протокол и результаты этапа 5](reports/research/30_stage5_onnx_results.md).
+Для четырёх изображений DDIM-50 p50/p95/p99 составили
+217.58 / 222.39 / 223.97 мс на Ryzen 7 9800X3D с четырьмя потоками.
+Это не полный HTTP-ответ: PNG, сеть, очередь и SR исключены.
+Docker и HTTP latency остаются задачами этапа 6. В отдельном GPU Runtime
+на RTX 5090 тот же исходный ONNX с CPU-семплером дал для DDIM-50 batch=4
+p50/p95/p99 **35.04 / 35.88 / 36.37 мс**. [GPU-протокол и выводы](reports/research/33_stage5_gpu_results.md).
+Оптимизированный FP32-кандидат проверен, но не показал устойчивого преимущества
+во всех режимах; исходный переносимый экспорт остаётся основным.
 
 ### Вкладка «Обучение и графики»
 
